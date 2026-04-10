@@ -1,767 +1,1497 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Flutter Developer Learning Roadmap</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap"
+      rel="stylesheet"
+    />
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+      :root {
+        --bg: #0b0e17;
+        --surface: #111520;
+        --surface-2: #161b2e;
+        --border: rgba(255, 255, 255, 0.07);
+        --accent-blue: #4f8ef7;
+        --accent-cyan: #22d3ee;
+        --accent-purple: #a78bfa;
+        --accent-green: #34d399;
+        --accent-orange: #fb923c;
+        --accent-pink: #f472b6;
+        --text: #e8eaf0;
+        --text-muted: #6b7280;
+        --text-dim: #374151;
+
+        --month-1: #4f8ef7;
+        --month-2: #22d3ee;
+        --month-3: #a78bfa;
+        --month-4: #fb923c;
+        --month-5: #f472b6;
+        --month-6: #34d399;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* ---- NOISE TEXTURE ---- */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.4;
+      }
+
+      /* ---- HERO ---- */
+      .hero {
+        position: relative;
+        text-align: center;
+        padding: 90px 20px 70px;
+        overflow: hidden;
+      }
+
+      .hero-glow {
+        position: absolute;
+        top: -80px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 700px;
+        height: 400px;
+        background: radial-gradient(
+          ellipse,
+          rgba(79, 142, 247, 0.18) 0%,
+          rgba(167, 139, 250, 0.1) 40%,
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(79, 142, 247, 0.1);
+        border: 1px solid rgba(79, 142, 247, 0.3);
+        border-radius: 999px;
+        padding: 6px 16px;
+        font-size: 0.75rem;
+        font-family: "DM Mono", monospace;
+        color: var(--accent-blue);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 28px;
+      }
+
+      .hero-badge::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent-blue);
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.4;
+          transform: scale(0.8);
+        }
+      }
+
+      .hero h1 {
+        font-family: "DM Serif Display", serif;
+        font-size: clamp(2.4rem, 5vw, 4rem);
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        margin-bottom: 20px;
+        background: linear-gradient(135deg, #e8eaf0 30%, #a78bfa 70%, #4f8ef7);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .hero p {
+        color: var(--text-muted);
+        font-size: 1.05rem;
+        max-width: 520px;
+        margin: 0 auto;
+        line-height: 1.7;
+        font-weight: 300;
+      }
+
+      /* ---- TAB NAV ---- */
+      .tab-nav {
+        display: flex;
+        justify-content: center;
+        gap: 0;
+        margin: 0 auto 60px;
+        max-width: 480px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 4px;
+      }
+
+      .tab-btn {
+        flex: 1;
+        padding: 10px 24px;
+        border-radius: 9px;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .tab-btn.active {
+        background: var(--surface-2);
+        color: var(--text);
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
+      }
+
+      /* ---- PANELS ---- */
+      .panel {
+        display: none;
+      }
+      .panel.active {
+        display: block;
+      }
+
+      /* ---- WRAPPER ---- */
+      .wrapper {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 0 24px 80px;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* ===========================
+           SKILL MAP (original content)
+           =========================== */
+      .roadmap-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+        gap: 24px;
+      }
+
+      .category {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 28px;
+        position: relative;
+        overflow: hidden;
+        transition:
+          transform 0.25s,
+          border-color 0.25s;
+      }
+
+      .category:hover {
+        transform: translateY(-4px);
+        border-color: rgba(255, 255, 255, 0.13);
+      }
+
+      .category::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--cat-color);
+        border-radius: 16px 16px 0 0;
+      }
+
+      .cat-frontend {
+        --cat-color: linear-gradient(90deg, #4f8ef7, #a78bfa);
+      }
+      .cat-backend {
+        --cat-color: linear-gradient(90deg, #a78bfa, #f472b6);
+      }
+      .cat-database {
+        --cat-color: linear-gradient(90deg, #22d3ee, #4f8ef7);
+      }
+      .cat-testing {
+        --cat-color: linear-gradient(90deg, #a78bfa, #f472b6);
+      }
+      .cat-tools {
+        --cat-color: linear-gradient(90deg, #22d3ee, #34d399);
+      }
+      .cat-arch {
+        --cat-color: linear-gradient(90deg, #fb923c, #f472b6);
+      }
+      .cat-patterns {
+        --cat-color: linear-gradient(90deg, #34d399, #22d3ee);
+      }
+
+      .category-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 22px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .category-icon {
+        font-size: 1.5rem;
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--surface-2);
+        border-radius: 10px;
+        border: 1px solid var(--border);
+      }
+
+      .category-title {
+        font-family: "DM Mono", monospace;
+        font-size: 0.72rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+
+      .subcategory {
+        margin-bottom: 18px;
+        padding: 14px;
+        background: var(--surface-2);
+        border-radius: 10px;
+        border-left: 3px solid var(--sub-color, #4f8ef7);
+        transition: background 0.2s;
+      }
+
+      .subcategory:hover {
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .subcategory-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .difficulty-level {
+        font-family: "DM Mono", monospace;
+        font-size: 0.62rem;
+        padding: 2px 8px;
+        border-radius: 999px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .beginner {
+        background: rgba(52, 211, 153, 0.15);
+        color: #34d399;
+      }
+      .intermediate {
+        background: rgba(251, 146, 60, 0.15);
+        color: #fb923c;
+      }
+      .advanced {
+        background: rgba(244, 114, 182, 0.15);
+        color: #f472b6;
+      }
+
+      .tech-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .tech-item {
+        font-family: "DM Mono", monospace;
+        font-size: 0.74rem;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(79, 142, 247, 0.1);
+        border: 1px solid rgba(79, 142, 247, 0.2);
+        color: #a0b4d6;
+        cursor: pointer;
+        transition: all 0.18s;
+      }
+
+      .tech-item:hover {
+        background: rgba(79, 142, 247, 0.2);
+        border-color: rgba(79, 142, 247, 0.5);
+        color: var(--text);
+        transform: translateY(-1px);
+      }
+
+      .tech-item.recommended {
+        background: rgba(167, 139, 250, 0.12);
+        border-color: rgba(167, 139, 250, 0.3);
+        color: #c4b5fd;
+      }
+
+      /* ===========================
+           6-MONTH TIMELINE
+           =========================== */
+      .timeline-header {
+        text-align: center;
+        margin-bottom: 56px;
+      }
+
+      .timeline-header h2 {
+        font-family: "DM Serif Display", serif;
+        font-size: 2rem;
+        margin-bottom: 10px;
+        background: linear-gradient(135deg, #e8eaf0, #a78bfa);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .timeline-header p {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+        font-weight: 300;
+      }
+
+      .timeline {
+        position: relative;
+        max-width: 960px;
+        margin: 0 auto;
+      }
+
+      .timeline::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 1px;
+        background: linear-gradient(
+          to bottom,
+          transparent,
+          var(--border) 8%,
+          var(--border) 92%,
+          transparent
+        );
+        transform: translateX(-50%);
+      }
+
+      .month-block {
+        display: grid;
+        grid-template-columns: 1fr 60px 1fr;
+        gap: 0 24px;
+        align-items: start;
+        margin-bottom: 56px;
+        animation: fadeUp 0.6s ease both;
+      }
+
+      .month-block:nth-child(odd) .month-card {
+        grid-column: 1;
+      }
+      .month-block:nth-child(odd) .month-spacer {
+        grid-column: 2;
+      }
+      .month-block:nth-child(odd) .month-topics {
+        grid-column: 3;
+      }
+
+      .month-block:nth-child(even) .month-card {
+        grid-column: 3;
+        order: 3;
+      }
+      .month-block:nth-child(even) .month-spacer {
+        grid-column: 2;
+        order: 2;
+      }
+      .month-block:nth-child(even) .month-topics {
+        grid-column: 1;
+        order: 1;
+      }
+
+      .month-node {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding-top: 12px;
+      }
+
+      .month-dot {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--m-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "DM Mono", monospace;
+        font-size: 0.7rem;
+        font-weight: 500;
+        color: #0b0e17;
+        box-shadow:
+          0 0 0 4px rgba(255, 255, 255, 0.05),
+          0 0 20px var(--m-glow);
+        position: relative;
+        z-index: 2;
+      }
+
+      .month-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 22px;
+        position: relative;
+        overflow: hidden;
+        transition:
+          transform 0.2s,
+          border-color 0.2s;
+      }
+
+      .month-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--m-color);
+        border-radius: 14px 14px 0 0;
+      }
+
+      .month-card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(255, 255, 255, 0.12);
+      }
+
+      .month-label {
+        font-family: "DM Mono", monospace;
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--m-color);
+        margin-bottom: 6px;
+      }
+
+      .month-title {
+        font-family: "DM Serif Display", serif;
+        font-size: 1.25rem;
+        margin-bottom: 14px;
+        color: var(--text);
+      }
+
+      .month-topics {
+        padding-top: 12px;
+      }
+
+      .topic-group {
+        margin-bottom: 16px;
+      }
+
+      .topic-group-title {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 8px;
+        font-family: "DM Mono", monospace;
+      }
+
+      .topic-list {
+        list-style: none;
+      }
+
+      .topic-list li {
+        font-size: 0.875rem;
+        color: #9ca3af;
+        padding: 4px 0;
+        padding-left: 16px;
+        position: relative;
+        line-height: 1.5;
+        font-weight: 300;
+      }
+
+      .topic-list li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 12px;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--m-color);
+        opacity: 0.7;
+      }
+
+      /* month color vars injected per block */
+      .m1 {
+        --m-color: var(--month-1);
+        --m-glow: rgba(79, 142, 247, 0.35);
+      }
+      .m2 {
+        --m-color: var(--month-2);
+        --m-glow: rgba(34, 211, 238, 0.35);
+      }
+      .m3 {
+        --m-color: var(--month-3);
+        --m-glow: rgba(167, 139, 250, 0.35);
+      }
+      .m4 {
+        --m-color: var(--month-4);
+        --m-glow: rgba(251, 146, 60, 0.35);
+      }
+      .m5 {
+        --m-color: var(--month-5);
+        --m-glow: rgba(244, 114, 182, 0.35);
+      }
+      .m6 {
+        --m-color: var(--month-6);
+        --m-glow: rgba(52, 211, 153, 0.35);
+      }
+
+      /* ---- EXTRA NOTE ---- */
+      .extra-note {
+        max-width: 700px;
+        margin: 0 auto;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 28px 32px;
+        text-align: center;
+      }
+
+      .extra-note p {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+        line-height: 1.8;
+        font-weight: 300;
+      }
+
+      .extra-note strong {
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      /* ---- SECTION DIVIDER ---- */
+      .section-label {
+        text-align: center;
+        font-family: "DM Mono", monospace;
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        color: var(--text-dim);
+        margin-bottom: 40px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .section-label::before,
+      .section-label::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+
+      /* ---- ANIMATIONS ---- */
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(24px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .category {
+        animation: fadeUp 0.5s ease both;
+      }
+
+      /* stagger skill cards */
+      .category:nth-child(1) {
+        animation-delay: 0.05s;
+      }
+      .category:nth-child(2) {
+        animation-delay: 0.1s;
+      }
+      .category:nth-child(3) {
+        animation-delay: 0.15s;
+      }
+      .category:nth-child(4) {
+        animation-delay: 0.2s;
+      }
+      .category:nth-child(5) {
+        animation-delay: 0.25s;
+      }
+      .category:nth-child(6) {
+        animation-delay: 0.3s;
+      }
+      .category:nth-child(7) {
+        animation-delay: 0.35s;
+      }
+
+      /* stagger month blocks */
+      .month-block:nth-child(1) {
+        animation-delay: 0.05s;
+      }
+      .month-block:nth-child(2) {
+        animation-delay: 0.12s;
+      }
+      .month-block:nth-child(3) {
+        animation-delay: 0.2s;
+      }
+      .month-block:nth-child(4) {
+        animation-delay: 0.28s;
+      }
+      .month-block:nth-child(5) {
+        animation-delay: 0.36s;
+      }
+      .month-block:nth-child(6) {
+        animation-delay: 0.44s;
+      }
+
+      /* ---- RESPONSIVE ---- */
+      @media (max-width: 720px) {
+        .timeline::before {
+          left: 20px;
         }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-            color: #333;
+        .month-block {
+          grid-template-columns: 40px 1fr;
+          gap: 0 16px;
         }
 
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 20px;
-            padding: 30px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            backdrop-filter: blur(10px);
+        .month-block:nth-child(odd) .month-card,
+        .month-block:nth-child(even) .month-card {
+          grid-column: 2;
+          order: 2;
         }
 
-        .header {
-            text-align: center;
-            margin-bottom: 40px;
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+        .month-block:nth-child(odd) .month-spacer,
+        .month-block:nth-child(even) .month-spacer {
+          grid-column: 1;
+          order: 1;
         }
 
-        .header h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-            font-weight: 700;
+        .month-block:nth-child(odd) .month-topics,
+        .month-block:nth-child(even) .month-topics {
+          grid-column: 2;
+          order: 3;
         }
 
-        .header p {
-            font-size: 1.2rem;
-            color: #666;
-            -webkit-text-fill-color: #666;
+        .month-dot {
+          width: 36px;
+          height: 36px;
         }
 
         .roadmap-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-            gap: 30px;
-            margin-top: 30px;
+          grid-template-columns: 1fr;
         }
-
-        .category {
-            background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
-            border-radius: 15px;
-            padding: 25px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-            border: 2px solid transparent;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .category::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: var(--category-color);
-            border-radius: 15px 15px 0 0;
-        }
-
-        .category:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
-        }
-
-        .frontend { --category-color: linear-gradient(45deg, #ff6b6b, #ee5a24); }
-        .backend { --category-color: linear-gradient(45deg, #4834d4, #686de0); }
-        .database { --category-color: linear-gradient(45deg, #00d2d3, #54a0ff); }
-        .testing { --category-color: linear-gradient(45deg, #5f27cd, #a55eea); }
-        .tools { --category-color: linear-gradient(45deg, #00d2d3, #01a3a4); }
-
-        .category-header {
-            display: flex;
-            align-items: center;
-            margin-bottom: 20px;
-            padding-bottom: 15px;
-            border-bottom: 2px solid #f0f0f0;
-        }
-
-        .category-icon {
-            font-size: 2rem;
-            margin-right: 15px;
-        }
-
-        .category-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            background: var(--category-color);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .subcategory {
-            margin-bottom: 20px;
-            background: rgba(255, 255, 255, 0.7);
-            border-radius: 10px;
-            padding: 15px;
-            border-left: 4px solid;
-            border-left-color: var(--subcategory-color);
-            transition: all 0.2s ease;
-        }
-
-        .subcategory:hover {
-            background: rgba(255, 255, 255, 0.9);
-            transform: translateX(5px);
-        }
-
-        .subcategory-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-            margin-bottom: 10px;
-            color: #2c2c2c;
-            display: flex;
-            align-items: center;
-        }
-
-        .subcategory-title::before {
-            content: '▶';
-            margin-right: 8px;
-            color: var(--subcategory-color);
-            font-size: 0.8rem;
-        }
-
-        .tech-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .tech-item {
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            color: white;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 500;
-            transition: all 0.2s ease;
-            cursor: pointer;
-        }
-
-        .tech-item:hover {
-            transform: scale(1.05);
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
-        }
-
-        .recommended {
-            position: relative;
-        }
-
-        .recommended::after {
-            content: '⭐';
-            position: absolute;
-            top: -5px;
-            right: -5px;
-            font-size: 0.7rem;
-        }
-
-        .difficulty-level {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 10px;
-            font-size: 0.7rem;
-            font-weight: 600;
-            margin-left: 8px;
-        }
-
-        .beginner { background: #2ecc71; color: white; }
-        .intermediate { background: #f39c12; color: white; }
-        .advanced { background: #e74c3c; color: white; }
-
-        .learning-path {
-            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
-            border-radius: 15px;
-            padding: 20px;
-            margin-top: 30px;
-            text-align: center;
-        }
-
-        .learning-path h3 {
-            color: #d63031;
-            margin-bottom: 15px;
-            font-size: 1.3rem;
-        }
-
-        .path-steps {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .step {
-            background: white;
-            padding: 10px 20px;
-            border-radius: 25px;
-            font-weight: 600;
-            color: #d63031;
-            position: relative;
-        }
-
-        .step::after {
-            content: '→';
-            position: absolute;
-            right: -20px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #d63031;
-            font-weight: bold;
-        }
-
-        .step:last-child::after {
-            display: none;
-        }
-
-        @media (max-width: 768px) {
-            .roadmap-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .header h1 {
-                font-size: 2rem;
-            }
-            
-            .container {
-                padding: 20px;
-            }
-            
-            .path-steps {
-                flex-direction: column;
-                align-items: center;
-            }
-            
-            .step::after {
-                display: none;
-            }
-        }
+      }
     </style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>🚀 Flutter Developer Learning Roadmap</h1>
-            <p>Complete guide from beginner to expert Flutter development</p>
-        </div>
-
-        <div class="roadmap-grid">
-            <!-- FRONTEND -->
-            <div class="category frontend">
-                <div class="category-header">
-                    <div class="category-icon">📱</div>
-                    <div class="category-title">FRONTEND</div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #ff6b6b;">
-                    <div class="subcategory-title">
-                        Dart Fundamentals
-                        <span class="difficulty-level beginner">Beginner</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">Variables & Types</span>
-                        <span class="tech-item">Functions</span>
-                        <span class="tech-item">OOP Concepts</span>
-                        <span class="tech-item">Null Safety</span>
-                        <span class="tech-item">Extensions</span>
-                        <span class="tech-item">Async/Await</span>
-                    </div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #ee5a24;">
-                    <div class="subcategory-title">
-                        Flutter Core
-                        <span class="difficulty-level beginner">Beginner</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">Widgets (Stateless/Stateful)</span>
-                        <span class="tech-item">Navigation</span>
-                        <span class="tech-item">Layouts</span>
-                        <span class="tech-item">Theming</span>
-                        <span class="tech-item">Animations</span>
-                        <span class="tech-item">Material Design</span>
-                    </div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #ff3838;">
-                    <div class="subcategory-title">
-                        State Management
-                        <span class="difficulty-level intermediate">Intermediate</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">Provider</span>
-                        <span class="tech-item recommended">Riverpod</span>
-                        <span class="tech-item">GetX</span>
-                        <span class="tech-item">BLoC</span>
-                        <span class="tech-item">setState</span>
-                    </div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #ff4757;">
-                    <div class="subcategory-title">
-                        Local Storage
-                        <span class="difficulty-level beginner">Beginner</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">Shared Preferences</span>
-                        <span class="tech-item">SQLite</span>
-                        <span class="tech-item">Hive</span>
-                        <span class="tech-item">Secure Storage</span>
-                    </div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #ff6348;">
-                    <div class="subcategory-title">
-                        Network & APIs
-                        <span class="difficulty-level intermediate">Intermediate</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">REST APIs</span>
-                        <span class="tech-item">HTTP Package</span>
-                        <span class="tech-item recommended">Dio</span>
-                        <span class="tech-item">JSON Serialization</span>
-                        <span class="tech-item">Payment Gateway</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- BACKEND -->
-            <div class="category backend">
-                <div class="category-header">
-                    <div class="category-icon">🖥️</div>
-                    <div class="category-title">BACKEND</div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #4834d4;">
-                    <div class="subcategory-title">
-                        Node.js Fundamentals
-                        <span class="difficulty-level beginner">Beginner</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">JavaScript ES6+</span>
-                        <span class="tech-item">Node.js Runtime</span>
-                        <span class="tech-item">NPM/Yarn</span>
-                        <span class="tech-item">File System</span>
-                        <span class="tech-item">Modules</span>
-                    </div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #686de0;">
-                    <div class="subcategory-title">
-                        Express.js Framework
-                        <span class="difficulty-level intermediate">Intermediate</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">REST API Development</span>
-                        <span class="tech-item">Middleware</span>
-                        <span class="tech-item">Routing</span>
-                        <span class="tech-item">CORS</span>
-                        <span class="tech-item">Error Handling</span>
-                    </div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #5f27cd;">
-                    <div class="subcategory-title">
-                        Authentication & Security
-                        <span class="difficulty-level advanced">Advanced</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">JWT Tokens</span>
-                        <span class="tech-item">OAuth</span>
-                        <span class="tech-item">Bcrypt</span>
-                        <span class="tech-item">API Security</span>
-                        <span class="tech-item">Rate Limiting</span>
-                    </div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #40407a;">
-                    <div class="subcategory-title">
-                        Firebase Services
-                        <span class="difficulty-level intermediate">Intermediate</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">Cloud Functions</span>
-                        <span class="tech-item">Firebase Auth</span>
-                        <span class="tech-item">Firebase Admin SDK</span>
-                        <span class="tech-item">Cloud Messaging</span>
-                        <span class="tech-item">Analytics</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- DATABASE -->
-            <div class="category database">
-                <div class="category-header">
-                    <div class="category-icon">🗄️</div>
-                    <div class="category-title">DATABASE</div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #00d2d3;">
-                    <div class="subcategory-title">
-                        MongoDB
-                        <span class="difficulty-level intermediate">Intermediate</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">Mongoose ODM</span>
-                        <span class="tech-item">Schema Design</span>
-                        <span class="tech-item">Aggregation</span>
-                        <span class="tech-item">Indexing</span>
-                        <span class="tech-item">Atlas Cloud</span>
-                    </div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #54a0ff;">
-                    <div class="subcategory-title">
-                        SQLite (Flutter)
-                        <span class="difficulty-level beginner">Beginner</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">sqflite Package</span>
-                        <span class="tech-item">CRUD Operations</span>
-                        <span class="tech-item">Database Migrations</span>
-                        <span class="tech-item">DAO Pattern</span>
-                    </div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #2e86de;">
-                    <div class="subcategory-title">
-                        Firebase Firestore
-                        <span class="difficulty-level intermediate">Intermediate</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">NoSQL Structure</span>
-                        <span class="tech-item">Real-time Updates</span>
-                        <span class="tech-item">Security Rules</span>
-                        <span class="tech-item">Cloud Storage</span>
-                        <span class="tech-item">Offline Support</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- TESTING -->
-            <div class="category testing">
-                <div class="category-header">
-                    <div class="category-icon">🧪</div>
-                    <div class="category-title">TESTING</div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #5f27cd;">
-                    <div class="subcategory-title">
-                        Unit Testing
-                        <span class="difficulty-level intermediate">Intermediate</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">flutter_test</span>
-                        <span class="tech-item">Mockito</span>
-                        <span class="tech-item">Test Coverage</span>
-                        <span class="tech-item">Golden Tests</span>
-                    </div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #a55eea;">
-                    <div class="subcategory-title">
-                        Widget Testing
-                        <span class="difficulty-level intermediate">Intermediate</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">Widget Testing</span>
-                        <span class="tech-item">Finder & Matcher</span>
-                        <span class="tech-item">Gesture Testing</span>
-                        <span class="tech-item">Pump & Settle</span>
-                    </div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #8c7ae6;">
-                    <div class="subcategory-title">
-                        Integration Testing
-                        <span class="difficulty-level advanced">Advanced</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">integration_test</span>
-                        <span class="tech-item">E2E Testing</span>
-                        <span class="tech-item">Device Testing</span>
-                        <span class="tech-item">Performance Testing</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- TOOLS -->
-            <div class="category tools">
-                <div class="category-header">
-                    <div class="category-icon">🛠️</div>
-                    <div class="category-title">TOOLS & CI/CD</div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #00d2d3;">
-                    <div class="subcategory-title">
-                        Version Control
-                        <span class="difficulty-level beginner">Beginner</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">Git</span>
-                        <span class="tech-item">GitHub</span>
-                        <span class="tech-item">Pull Requests</span>
-                        <span class="tech-item">Branching Strategy</span>
-                    </div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #01a3a4;">
-                    <div class="subcategory-title">
-                        CI/CD Pipeline
-                        <span class="difficulty-level advanced">Advanced</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item recommended">GitHub Actions</span>
-                        <span class="tech-item">Automated Testing</span>
-                        <span class="tech-item">Build Automation</span>
-                        <span class="tech-item">Deployment</span>
-                    </div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #0097e6;">
-                    <div class="subcategory-title">
-                        Development Tools
-                        <span class="difficulty-level beginner">Beginner</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">Flutter DevTools</span>
-                        <span class="tech-item">VS Code</span>
-                        <span class="tech-item">Android Studio</span>
-                        <span class="tech-item">Postman</span>
-                        <span class="tech-item">Firebase Console</span>
-                    </div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #006ba6;">
-                    <div class="subcategory-title">
-                        Deployment & Publishing
-                        <span class="difficulty-level intermediate">Intermediate</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">Play Store</span>
-                        <span class="tech-item">App Store</span>
-                        <span class="tech-item">Amazon Appstore</span>
-                        <span class="tech-item">Microsoft Store</span>
-                        <span class="tech-item">Code Signing</span>
-                        <span class="tech-item">Build Flavors</span>
-                        <span class="tech-item">App Distribution</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ARCHITECTURE & DESIGN GUIDES -->
-            <div class="category frontend">
-                <div class="category-header">
-                    <div class="category-icon">🏗️</div>
-                    <div class="category-title">ARCHITECTURE & DESIGN GUIDES</div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #ff6b6b;">
-                    <div class="subcategory-title">
-                        Software Architecture Basics
-                        <span class="difficulty-level intermediate">Intermediate</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">Separation of Concerns</span>
-                        <span class="tech-item">Layered Architecture</span>
-                        <span class="tech-item">Dependency Injection</span>
-                        <span class="tech-item">Code Organization</span>
-                    </div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #ee5a24;">
-                    <div class="subcategory-title">
-                        Clean Architecture in Flutter
-                        <span class="difficulty-level advanced">Advanced</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">Domain Layer</span>
-                        <span class="tech-item">Data Layer</span>
-                        <span class="tech-item">Presentation Layer</span>
-                        <span class="tech-item">Use Cases</span>
-                        <span class="tech-item">Repositories</span>
-                    </div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #ff3838;">
-                    <div class="subcategory-title">
-                        Design Principles (DesignGurus)
-                        <span class="difficulty-level intermediate">Intermediate</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">DRY Principle</span>
-                        <span class="tech-item">KISS Principle</span>
-                        <span class="tech-item">YAGNI Principle</span>
-                        <span class="tech-item">Composition over Inheritance</span>
-                    </div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #ff4757;">
-                    <div class="subcategory-title">
-                        SOLID Principles in Dart
-                        <span class="difficulty-level advanced">Advanced</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">Single Responsibility</span>
-                        <span class="tech-item">Open/Closed</span>
-                        <span class="tech-item">Liskov Substitution</span>
-                        <span class="tech-item">Interface Segregation</span>
-                        <span class="tech-item">Dependency Inversion</span>
-                    </div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #ff6348;">
-                    <div class="subcategory-title">
-                        MVVM & Clean Architecture
-                        <span class="difficulty-level advanced">Advanced</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">Model-View-ViewModel</span>
-                        <span class="tech-item">Data Binding</span>
-                        <span class="tech-item">Repository Pattern</span>
-                        <span class="tech-item">Dependency Injection</span>
-                    </div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #c44569;">
-                    <div class="subcategory-title">
-                        TDD (Test-Driven Development)
-                        <span class="difficulty-level advanced">Advanced</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">Red-Green-Refactor</span>
-                        <span class="tech-item">Unit Test First</span>
-                        <span class="tech-item">Test Coverage</span>
-                        <span class="tech-item">Behavior-Driven Development</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- DESIGN PATTERNS -->
-            <div class="category tools">
-                <div class="category-header">
-                    <div class="category-icon">🎨</div>
-                    <div class="category-title">DESIGN PATTERNS</div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #00d2d3;">
-                    <div class="subcategory-title">
-                        Creational Patterns
-                        <span class="difficulty-level intermediate">Intermediate</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">Singleton Pattern</span>
-                        <span class="tech-item">Factory Pattern</span>
-                        <span class="tech-item">Builder Pattern</span>
-                        <span class="tech-item">Prototype Pattern</span>
-                    </div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #01a3a4;">
-                    <div class="subcategory-title">
-                        Structural Patterns
-                        <span class="difficulty-level intermediate">Intermediate</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">Adapter Pattern</span>
-                        <span class="tech-item">Decorator Pattern</span>
-                        <span class="tech-item">Facade Pattern</span>
-                        <span class="tech-item">Composite Pattern</span>
-                    </div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #0097e6;">
-                    <div class="subcategory-title">
-                        Behavioral Patterns
-                        <span class="difficulty-level advanced">Advanced</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">Observer Pattern</span>
-                        <span class="tech-item">Strategy Pattern</span>
-                        <span class="tech-item">Command Pattern</span>
-                        <span class="tech-item">State Pattern</span>
-                        <span class="tech-item">Chain of Responsibility</span>
-                    </div>
-                </div>
-
-                <div class="subcategory" style="--subcategory-color: #006ba6;">
-                    <div class="subcategory-title">
-                        Flutter-Specific Patterns
-                        <span class="difficulty-level advanced">Advanced</span>
-                    </div>
-                    <div class="tech-list">
-                        <span class="tech-item">BLoC Pattern</span>
-                        <span class="tech-item">Provider Pattern</span>
-                        <span class="tech-item">Repository Pattern</span>
-                        <span class="tech-item">Inherited Widget Pattern</span>
-                        <span class="tech-item">Mixin Pattern</span>
-                    </div>
-                </div>
-            </div>
-        </div>
+  </head>
+  <body>
+    <div class="hero">
+      <div class="hero-glow"></div>
+      <div class="hero-badge">Flutter Developer Roadmap</div>
+      <h1>From Beginner<br />to Production Engineer</h1>
+      <p>
+        A complete skill map and 6-month structured learning path — curated for
+        real-world Flutter development.
+      </p>
     </div>
 
+    <div class="wrapper">
+      <!-- TAB NAV -->
+      <div class="tab-nav">
+        <button class="tab-btn active" data-tab="skill-map">Skill Map</button>
+        <button class="tab-btn" data-tab="six-month">6-Month Plan</button>
+      </div>
+
+      <!-- ====================== SKILL MAP PANEL ====================== -->
+      <div class="panel active" id="skill-map">
+        <div class="section-label">Complete Technology Skill Map</div>
+
+        <div class="roadmap-grid">
+          <!-- FRONTEND -->
+          <div class="category cat-frontend">
+            <div class="category-header">
+              <div class="category-icon">📱</div>
+              <div class="category-title">Frontend</div>
+            </div>
+            <div class="subcategory" style="--sub-color: #4f8ef7">
+              <div class="subcategory-title">
+                Dart Fundamentals
+                <span class="difficulty-level beginner">Beginner</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">Variables & Types</span>
+                <span class="tech-item">Functions</span>
+                <span class="tech-item">OOP Concepts</span>
+                <span class="tech-item">Null Safety</span>
+                <span class="tech-item">Extensions</span>
+                <span class="tech-item">Async/Await</span>
+              </div>
+            </div>
+            <div class="subcategory" style="--sub-color: #60a5fa">
+              <div class="subcategory-title">
+                Flutter Core
+                <span class="difficulty-level beginner">Beginner</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">Stateless/Stateful</span>
+                <span class="tech-item">Navigation</span>
+                <span class="tech-item">Layouts</span>
+                <span class="tech-item">Theming</span>
+                <span class="tech-item">Animations</span>
+                <span class="tech-item">Material Design</span>
+              </div>
+            </div>
+            <div class="subcategory" style="--sub-color: #a78bfa">
+              <div class="subcategory-title">
+                State Management
+                <span class="difficulty-level intermediate">Intermediate</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">Provider</span>
+                <span class="tech-item recommended">Riverpod</span>
+                <span class="tech-item">GetX</span>
+                <span class="tech-item">BLoC</span>
+                <span class="tech-item">setState</span>
+              </div>
+            </div>
+            <div class="subcategory" style="--sub-color: #38bdf8">
+              <div class="subcategory-title">
+                Local Storage
+                <span class="difficulty-level beginner">Beginner</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">SharedPreferences</span>
+                <span class="tech-item">SQLite</span>
+                <span class="tech-item">Hive</span>
+                <span class="tech-item">Secure Storage</span>
+              </div>
+            </div>
+            <div class="subcategory" style="--sub-color: #818cf8">
+              <div class="subcategory-title">
+                Network & APIs
+                <span class="difficulty-level intermediate">Intermediate</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">REST APIs</span>
+                <span class="tech-item">HTTP Package</span>
+                <span class="tech-item recommended">Dio</span>
+                <span class="tech-item">JSON Serialization</span>
+                <span class="tech-item">Payment Gateway</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- BACKEND -->
+          <div class="category cat-backend">
+            <div class="category-header">
+              <div class="category-icon">🖥️</div>
+              <div class="category-title">Backend</div>
+            </div>
+            <div class="subcategory" style="--sub-color: #a78bfa">
+              <div class="subcategory-title">
+                Node.js Fundamentals
+                <span class="difficulty-level beginner">Beginner</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">JavaScript ES6+</span>
+                <span class="tech-item">Node.js Runtime</span>
+                <span class="tech-item">NPM/Yarn</span>
+                <span class="tech-item">File System</span>
+                <span class="tech-item">Modules</span>
+              </div>
+            </div>
+            <div class="subcategory" style="--sub-color: #c084fc">
+              <div class="subcategory-title">
+                Express.js Framework
+                <span class="difficulty-level intermediate">Intermediate</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">REST API Dev</span>
+                <span class="tech-item">Middleware</span>
+                <span class="tech-item">Routing</span>
+                <span class="tech-item">CORS</span>
+                <span class="tech-item">Error Handling</span>
+              </div>
+            </div>
+            <div class="subcategory" style="--sub-color: #f472b6">
+              <div class="subcategory-title">
+                Auth & Security
+                <span class="difficulty-level advanced">Advanced</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">JWT Tokens</span>
+                <span class="tech-item">OAuth</span>
+                <span class="tech-item">Bcrypt</span>
+                <span class="tech-item">API Security</span>
+                <span class="tech-item">Rate Limiting</span>
+              </div>
+            </div>
+            <div class="subcategory" style="--sub-color: #e879f9">
+              <div class="subcategory-title">
+                Firebase Services
+                <span class="difficulty-level intermediate">Intermediate</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">Cloud Functions</span>
+                <span class="tech-item">Firebase Auth</span>
+                <span class="tech-item">Admin SDK</span>
+                <span class="tech-item">Cloud Messaging</span>
+                <span class="tech-item">Analytics</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- DATABASE -->
+          <div class="category cat-database">
+            <div class="category-header">
+              <div class="category-icon">🗄️</div>
+              <div class="category-title">Database</div>
+            </div>
+            <div class="subcategory" style="--sub-color: #22d3ee">
+              <div class="subcategory-title">
+                MongoDB
+                <span class="difficulty-level intermediate">Intermediate</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">Mongoose ODM</span>
+                <span class="tech-item">Schema Design</span>
+                <span class="tech-item">Aggregation</span>
+                <span class="tech-item">Indexing</span>
+                <span class="tech-item">Atlas Cloud</span>
+              </div>
+            </div>
+            <div class="subcategory" style="--sub-color: #38bdf8">
+              <div class="subcategory-title">
+                SQLite (Flutter)
+                <span class="difficulty-level beginner">Beginner</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">sqflite Package</span>
+                <span class="tech-item">CRUD Operations</span>
+                <span class="tech-item">DB Migrations</span>
+                <span class="tech-item">DAO Pattern</span>
+              </div>
+            </div>
+            <div class="subcategory" style="--sub-color: #4f8ef7">
+              <div class="subcategory-title">
+                Firebase Firestore
+                <span class="difficulty-level intermediate">Intermediate</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">NoSQL Structure</span>
+                <span class="tech-item">Real-time Updates</span>
+                <span class="tech-item">Security Rules</span>
+                <span class="tech-item">Cloud Storage</span>
+                <span class="tech-item">Offline Support</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TESTING -->
+          <div class="category cat-testing">
+            <div class="category-header">
+              <div class="category-icon">🧪</div>
+              <div class="category-title">Testing</div>
+            </div>
+            <div class="subcategory" style="--sub-color: #a78bfa">
+              <div class="subcategory-title">
+                Unit Testing
+                <span class="difficulty-level intermediate">Intermediate</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">flutter_test</span>
+                <span class="tech-item">Mockito</span>
+                <span class="tech-item">mocktail</span>
+                <span class="tech-item">Test Coverage</span>
+                <span class="tech-item">Golden Tests</span>
+              </div>
+            </div>
+            <div class="subcategory" style="--sub-color: #c084fc">
+              <div class="subcategory-title">
+                Widget Testing
+                <span class="difficulty-level intermediate">Intermediate</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">Finder & Matcher</span>
+                <span class="tech-item">Gesture Testing</span>
+                <span class="tech-item">Pump & Settle</span>
+              </div>
+            </div>
+            <div class="subcategory" style="--sub-color: #f472b6">
+              <div class="subcategory-title">
+                Integration Testing
+                <span class="difficulty-level advanced">Advanced</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">integration_test</span>
+                <span class="tech-item">E2E Testing</span>
+                <span class="tech-item">Device Testing</span>
+                <span class="tech-item">Performance Testing</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TOOLS -->
+          <div class="category cat-tools">
+            <div class="category-header">
+              <div class="category-icon">🛠️</div>
+              <div class="category-title">Tools & CI/CD</div>
+            </div>
+            <div class="subcategory" style="--sub-color: #22d3ee">
+              <div class="subcategory-title">
+                Version Control
+                <span class="difficulty-level beginner">Beginner</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">Git</span>
+                <span class="tech-item">GitHub</span>
+                <span class="tech-item">Pull Requests</span>
+                <span class="tech-item">Branching Strategy</span>
+              </div>
+            </div>
+            <div class="subcategory" style="--sub-color: #34d399">
+              <div class="subcategory-title">
+                CI/CD Pipeline
+                <span class="difficulty-level advanced">Advanced</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item recommended">GitHub Actions</span>
+                <span class="tech-item">Automated Testing</span>
+                <span class="tech-item">Build Automation</span>
+                <span class="tech-item">Deployment</span>
+              </div>
+            </div>
+            <div class="subcategory" style="--sub-color: #2dd4bf">
+              <div class="subcategory-title">
+                Dev Tools
+                <span class="difficulty-level beginner">Beginner</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">Flutter DevTools</span>
+                <span class="tech-item">VS Code</span>
+                <span class="tech-item">Android Studio</span>
+                <span class="tech-item">Postman</span>
+              </div>
+            </div>
+            <div class="subcategory" style="--sub-color: #4ade80">
+              <div class="subcategory-title">
+                Deployment
+                <span class="difficulty-level intermediate">Intermediate</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">Play Store</span>
+                <span class="tech-item">App Store</span>
+                <span class="tech-item">Code Signing</span>
+                <span class="tech-item">Build Flavors</span>
+                <span class="tech-item">App Distribution</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ARCHITECTURE -->
+          <div class="category cat-arch">
+            <div class="category-header">
+              <div class="category-icon">🏗️</div>
+              <div class="category-title">Architecture & Design</div>
+            </div>
+            <div class="subcategory" style="--sub-color: #fb923c">
+              <div class="subcategory-title">
+                Architecture Basics
+                <span class="difficulty-level intermediate">Intermediate</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">Separation of Concerns</span>
+                <span class="tech-item">Layered Architecture</span>
+                <span class="tech-item">Dependency Injection</span>
+              </div>
+            </div>
+            <div class="subcategory" style="--sub-color: #f97316">
+              <div class="subcategory-title">
+                Clean Architecture
+                <span class="difficulty-level advanced">Advanced</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">Domain Layer</span>
+                <span class="tech-item">Data Layer</span>
+                <span class="tech-item">Presentation Layer</span>
+                <span class="tech-item">Use Cases</span>
+                <span class="tech-item">Repositories</span>
+              </div>
+            </div>
+            <div class="subcategory" style="--sub-color: #f472b6">
+              <div class="subcategory-title">
+                SOLID in Dart
+                <span class="difficulty-level advanced">Advanced</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">Single Responsibility</span>
+                <span class="tech-item">Open/Closed</span>
+                <span class="tech-item">Liskov</span>
+                <span class="tech-item">Interface Segregation</span>
+                <span class="tech-item">Dependency Inversion</span>
+              </div>
+            </div>
+            <div class="subcategory" style="--sub-color: #fbbf24">
+              <div class="subcategory-title">
+                MVVM & TDD
+                <span class="difficulty-level advanced">Advanced</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">Model-View-ViewModel</span>
+                <span class="tech-item">Repository Pattern</span>
+                <span class="tech-item">Red-Green-Refactor</span>
+                <span class="tech-item">BDD</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- DESIGN PATTERNS -->
+          <div class="category cat-patterns">
+            <div class="category-header">
+              <div class="category-icon">🎨</div>
+              <div class="category-title">Design Patterns</div>
+            </div>
+            <div class="subcategory" style="--sub-color: #34d399">
+              <div class="subcategory-title">
+                Creational
+                <span class="difficulty-level intermediate">Intermediate</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">Singleton</span>
+                <span class="tech-item">Factory</span>
+                <span class="tech-item">Builder</span>
+                <span class="tech-item">Prototype</span>
+              </div>
+            </div>
+            <div class="subcategory" style="--sub-color: #22d3ee">
+              <div class="subcategory-title">
+                Structural
+                <span class="difficulty-level intermediate">Intermediate</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">Adapter</span>
+                <span class="tech-item">Decorator</span>
+                <span class="tech-item">Facade</span>
+                <span class="tech-item">Composite</span>
+              </div>
+            </div>
+            <div class="subcategory" style="--sub-color: #2dd4bf">
+              <div class="subcategory-title">
+                Behavioral
+                <span class="difficulty-level advanced">Advanced</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">Observer</span>
+                <span class="tech-item">Strategy</span>
+                <span class="tech-item">Command</span>
+                <span class="tech-item">State</span>
+                <span class="tech-item">Chain of Resp.</span>
+              </div>
+            </div>
+            <div class="subcategory" style="--sub-color: #4ade80">
+              <div class="subcategory-title">
+                Flutter-Specific
+                <span class="difficulty-level advanced">Advanced</span>
+              </div>
+              <div class="tech-list">
+                <span class="tech-item">BLoC Pattern</span>
+                <span class="tech-item">Provider Pattern</span>
+                <span class="tech-item">Repository Pattern</span>
+                <span class="tech-item">InheritedWidget</span>
+                <span class="tech-item">Mixin Pattern</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- /skill-map panel -->
+
+      <!-- ====================== 6-MONTH PANEL ====================== -->
+      <div class="panel" id="six-month">
+        <div class="timeline-header">
+          <h2>6-Month Learning Path</h2>
+          <p>
+            A structured month-by-month curriculum to go from beginner to junior
+            Flutter engineer
+          </p>
+        </div>
+
+        <div class="timeline">
+          <!-- MONTH 1 -->
+          <div class="month-block m1">
+            <div class="month-card">
+              <div class="month-label">Month 01</div>
+              <div class="month-title">Basics of Flutter & Dart</div>
+              <p
+                style="
+                  font-size: 0.85rem;
+                  color: var(--text-muted);
+                  font-weight: 300;
+                  line-height: 1.6;
+                "
+              >
+                Set up your environment and build a solid Dart foundation.
+                Understand Flutter's widget tree and core layout system.
+              </p>
+            </div>
+            <div class="month-spacer">
+              <div class="month-node">
+                <div class="month-dot">M1</div>
+              </div>
+            </div>
+            <div class="month-topics">
+              <div class="topic-group">
+                <div class="topic-group-title">Dart Language</div>
+                <ul class="topic-list">
+                  <li>Syntax, variables, data types</li>
+                  <li>Functions, loops, conditionals</li>
+                  <li>Collections: Lists, Maps, Sets</li>
+                  <li>Classes, Constructors, Inheritance</li>
+                  <li>Async/Await, Future, Stream</li>
+                </ul>
+              </div>
+              <div class="topic-group">
+                <div class="topic-group-title">Flutter Fundamentals</div>
+                <ul class="topic-list">
+                  <li>Setup: Android Studio / VS Code</li>
+                  <li>Widgets, Material Design, Cupertino</li>
+                  <li>Text, Container, Row, Column, Stack, ListView</li>
+                  <li>setState & InheritedWidget basics</li>
+                  <li>Layouts, responsiveness, debugging</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- MONTH 2 -->
+          <div class="month-block m2">
+            <div class="month-card">
+              <div class="month-label">Month 02</div>
+              <div class="month-title">Intermediate Flutter Concepts</div>
+              <p
+                style="
+                  font-size: 0.85rem;
+                  color: var(--text-muted);
+                  font-weight: 300;
+                  line-height: 1.6;
+                "
+              >
+                Level up with state management, routing patterns, animations,
+                and consuming REST APIs.
+              </p>
+            </div>
+            <div class="month-spacer">
+              <div class="month-node">
+                <div class="month-dot">M2</div>
+              </div>
+            </div>
+            <div class="month-topics">
+              <div class="topic-group">
+                <div class="topic-group-title">State Management</div>
+                <ul class="topic-list">
+                  <li>Riverpod & BLoC (beginner–intermediate)</li>
+                  <li>Streams and reactive programming</li>
+                  <li>User input & form validation</li>
+                </ul>
+              </div>
+              <div class="topic-group">
+                <div class="topic-group-title">Navigation & Animations</div>
+                <ul class="topic-list">
+                  <li>Navigator, named routes, data passing</li>
+                  <li>BottomNavigationBar, Drawer, TabBar</li>
+                  <li>Implicit & explicit animations</li>
+                  <li>AnimatedContainer, FadeTransition, ScaleTransition</li>
+                  <li>Custom animations with AnimationController</li>
+                </ul>
+              </div>
+              <div class="topic-group">
+                <div class="topic-group-title">Fetching Data</div>
+                <ul class="topic-list">
+                  <li>HTTP requests with http package</li>
+                  <li>Parsing JSON into models</li>
+                  <li>Error handling, loading states</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- MONTH 3 -->
+          <div class="month-block m3">
+            <div class="month-card">
+              <div class="month-label">Month 03</div>
+              <div class="month-title">Advanced Flutter Features</div>
+              <p
+                style="
+                  font-size: 0.85rem;
+                  color: var(--text-muted);
+                  font-weight: 300;
+                  line-height: 1.6;
+                "
+              >
+                Deepen state management mastery, add persistence, and build
+                complex adaptive layouts with custom widgets.
+              </p>
+            </div>
+            <div class="month-spacer">
+              <div class="month-node">
+                <div class="month-dot">M3</div>
+              </div>
+            </div>
+            <div class="month-topics">
+              <div class="topic-group">
+                <div class="topic-group-title">Advanced State Management</div>
+                <ul class="topic-list">
+                  <li>Advanced BLoC implementation</li>
+                  <li>Cubit with flutter_bloc package</li>
+                  <li>Riverpod: Providers, FutureProvider, StreamProvider</li>
+                </ul>
+              </div>
+              <div class="topic-group">
+                <div class="topic-group-title">Persistence</div>
+                <ul class="topic-list">
+                  <li>SharedPreferences for simple storage</li>
+                  <li>SQLite for local database integration</li>
+                  <li>Firebase Firestore: cloud storage & real-time</li>
+                </ul>
+              </div>
+              <div class="topic-group">
+                <div class="topic-group-title">Custom Widgets & Layouts</div>
+                <ul class="topic-list">
+                  <li>Reusable custom widgets</li>
+                  <li>CustomPainter & CustomClipper</li>
+                  <li>Slivers, CustomScrollView, ListView.builder</li>
+                  <li>Flex, GridView, Wrap for complex layouts</li>
+                  <li>Accessibility & internationalization</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- MONTH 4 -->
+          <div class="month-block m4">
+            <div class="month-card">
+              <div class="month-label">Month 04</div>
+              <div class="month-title">Firebase & Backend Integration</div>
+              <p
+                style="
+                  font-size: 0.85rem;
+                  color: var(--text-muted);
+                  font-weight: 300;
+                  line-height: 1.6;
+                "
+              >
+                Connect your apps to real backends — Firebase Auth, Firestore,
+                FCM push notifications, and secured REST APIs.
+              </p>
+            </div>
+            <div class="month-spacer">
+              <div class="month-node">
+                <div class="month-dot">M4</div>
+              </div>
+            </div>
+            <div class="month-topics">
+              <div class="topic-group">
+                <div class="topic-group-title">Firebase Auth</div>
+                <ul class="topic-list">
+                  <li>Google Sign-In, Email/password</li>
+                  <li>FirebaseAuth integration</li>
+                  <li>User session & token management</li>
+                </ul>
+              </div>
+              <div class="topic-group">
+                <div class="topic-group-title">Firestore & Storage</div>
+                <ul class="topic-list">
+                  <li>Reading & writing to Firestore</li>
+                  <li>Real-time updates with streams</li>
+                  <li>Uploading & downloading files</li>
+                </ul>
+              </div>
+              <div class="topic-group">
+                <div class="topic-group-title">Push Notifications & APIs</div>
+                <ul class="topic-list">
+                  <li>Firebase Cloud Messaging (FCM) setup</li>
+                  <li>Foreground, background, killed-state handling</li>
+                  <li>Secure REST API calls with OAuth2</li>
+                  <li>GraphQL with Flutter</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- MONTH 5 -->
+          <div class="month-block m5">
+            <div class="month-card">
+              <div class="month-label">Month 05</div>
+              <div class="month-title">Testing & Deployment</div>
+              <p
+                style="
+                  font-size: 0.85rem;
+                  color: var(--text-muted);
+                  font-weight: 300;
+                  line-height: 1.6;
+                "
+              >
+                Write robust tests, profile performance with DevTools, and ship
+                production builds to both app stores.
+              </p>
+            </div>
+            <div class="month-spacer">
+              <div class="month-node">
+                <div class="month-dot">M5</div>
+              </div>
+            </div>
+            <div class="month-topics">
+              <div class="topic-group">
+                <div class="topic-group-title">Flutter Testing</div>
+                <ul class="topic-list">
+                  <li>Unit testing with flutter_test</li>
+                  <li>Widget & integration testing</li>
+                  <li>Mocking with Mockito / mocktail</li>
+                </ul>
+              </div>
+              <div class="topic-group">
+                <div class="topic-group-title">Performance Optimization</div>
+                <ul class="topic-list">
+                  <li>Debugging with Flutter DevTools</li>
+                  <li>Profiling rendering & memory usage</li>
+                  <li>Fixing UI jank and frame drops</li>
+                </ul>
+              </div>
+              <div class="topic-group">
+                <div class="topic-group-title">Deployment</div>
+                <ul class="topic-list">
+                  <li>Preparing release builds (Android & iOS)</li>
+                  <li>Configuring app signing for Android</li>
+                  <li>Generating iOS build for App Store</li>
+                  <li>Publishing to Google Play & Apple App Store</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- MONTH 6 -->
+          <div class="month-block m6">
+            <div class="month-card">
+              <div class="month-label">Month 06</div>
+              <div class="month-title">
+                Real-World Projects & Interview Prep
+              </div>
+              <p
+                style="
+                  font-size: 0.85rem;
+                  color: var(--text-muted);
+                  font-weight: 300;
+                  line-height: 1.6;
+                "
+              >
+                Build a full production app, document your work, and prepare
+                your portfolio and interview skills.
+              </p>
+            </div>
+            <div class="month-spacer">
+              <div class="month-node">
+                <div class="month-dot">M6</div>
+              </div>
+            </div>
+            <div class="month-topics">
+              <div class="topic-group">
+                <div class="topic-group-title">Capstone Project</div>
+                <ul class="topic-list">
+                  <li>Build a complete app (e-commerce, news, to-do)</li>
+                  <li>Apply UI/UX, state management, APIs, Firebase</li>
+                  <li>Write documentation & follow best practices</li>
+                  <li>Responsive design, offline capability, accessibility</li>
+                </ul>
+              </div>
+              <div class="topic-group">
+                <div class="topic-group-title">Interview Preparation</div>
+                <ul class="topic-list">
+                  <li>Flutter-specific interview questions</li>
+                  <li>State management, widget lifecycle, performance</li>
+                  <li>LeetCode / HackerRank coding challenges</li>
+                  <li>GitHub portfolio with real-world apps</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- /timeline -->
+
+        <!-- CLOSING NOTE -->
+        <div class="extra-note" style="margin-top: 48px">
+          <p>
+            <strong
+              >Real growth starts when you contribute to a real-world
+              codebase.</strong
+            >
+            Be open to learning on the job — it's where the deepest learning
+            happens. Each section may take longer than a month depending on how
+            deeply you explore, and that's perfectly okay. Follow best
+            practices, explore new packages regularly, and participate in the
+            Flutter community.
+          </p>
+        </div>
+      </div>
+      <!-- /six-month panel -->
+    </div>
+    <!-- /wrapper -->
+
     <script>
-        // Add some interactive functionality
-        document.addEventListener('DOMContentLoaded', function() {
-            const techItems = document.querySelectorAll('.tech-item');
-            const categories = document.querySelectorAll('.category');
-            
-            // Add click animation to tech items
-            techItems.forEach(item => {
-                item.addEventListener('click', function() {
-                    this.style.transform = 'scale(0.95)';
-                    setTimeout(() => {
-                        this.style.transform = 'scale(1.05)';
-                    }, 100);
-                    setTimeout(() => {
-                        this.style.transform = 'scale(1)';
-                    }, 200);
-                });
-            });
+      // Tab switching
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const panels = document.querySelectorAll(".panel");
 
-            // Add floating animation to categories
-            categories.forEach((category, index) => {
-                category.style.animationDelay = `${index * 0.2}s`;
-                category.style.animation = 'fadeInUp 0.8s ease forwards';
-            });
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          tabBtns.forEach((b) => b.classList.remove("active"));
+          panels.forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(target).classList.add("active");
         });
+      });
 
-        // Add CSS keyframes for animations
-        const style = document.createElement('style');
-        style.textContent = `
-            @keyframes fadeInUp {
-                from {
-                    opacity: 0;
-                    transform: translateY(30px);
-                }
-                to {
-                    opacity: 1;
-                    transform: translateY(0);
-                }
-            }
-        `;
-        document.head.appendChild(style);
+      // Tech item click ripple
+      document.querySelectorAll(".tech-item").forEach((item) => {
+        item.addEventListener("click", function () {
+          this.style.transform = "scale(0.92)";
+          setTimeout(() => {
+            this.style.transform = "";
+          }, 180);
+        });
+      });
     </script>
-</body>
+  </body>
 </html>
