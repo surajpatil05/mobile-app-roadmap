@@ -1,6 +1,18 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <meta name="color-scheme" content="dark light" />
+    <script>
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem("mobile-roadmap.theme"); } catch (e) {}
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
+    
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mobile App Development Roadmap</title>
@@ -749,10 +761,331 @@
       .track-btn { padding: 10px 22px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font-family: "DM Sans", sans-serif; font-size: 0.9rem; font-weight: 500; cursor: pointer; }
       .track-btn.active { background: rgba(79, 142, 247, 0.15); border-color: rgba(79, 142, 247, 0.5); color: var(--text); }
       .month-desc { font-size: 0.85rem; color: var(--text-muted); font-weight: 300; line-height: 1.6; }
+    
+      /* ===========================
+           TRACKER, SEARCH, THEME
+           =========================== */
+      :root[data-theme="light"] {
+        color-scheme: light;
+        --bg: #f4f6fb;
+        --surface: #ffffff;
+        --surface-2: #eef1f8;
+        --border: rgba(15, 23, 42, 0.12);
+        --accent-blue: #2563eb;
+        --accent-cyan: #0891b2;
+        --accent-purple: #7c3aed;
+        --accent-green: #059669;
+        --accent-orange: #ea580c;
+        --accent-pink: #db2777;
+        --text: #171c2b;
+        --text-muted: #566074;
+        --text-dim: #6b7487;
+        --logo-flutter: #02569b;
+      }
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --logo-flutter: #54c5f8;
+      }
+      :root[data-theme="light"] body::before { opacity: 0.12; }
+      :root[data-theme="light"] .hero h1 {
+        background: linear-gradient(135deg, #171c2b 30%, #7c3aed 70%, #2563eb);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      :root[data-theme="light"] .timeline-header h2 {
+        background: linear-gradient(135deg, #171c2b, #7c3aed);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      :root[data-theme="light"] .tech-item {
+        color: #33415f;
+        background: rgba(37, 99, 235, 0.08);
+        border-color: rgba(37, 99, 235, 0.25);
+      }
+      :root[data-theme="light"] .tech-item:hover {
+        color: var(--text);
+        background: rgba(37, 99, 235, 0.16);
+        border-color: rgba(37, 99, 235, 0.5);
+      }
+      :root[data-theme="light"] .tech-item.recommended {
+        color: #5b21b6;
+        background: rgba(124, 58, 237, 0.1);
+        border-color: rgba(124, 58, 237, 0.32);
+      }
+      :root[data-theme="light"] .subcategory:hover { background: rgba(15, 23, 42, 0.04); }
+      :root[data-theme="light"] .category:hover { border-color: rgba(15, 23, 42, 0.25); }
+      :root[data-theme="light"] .beginner { color: #047857; }
+      :root[data-theme="light"] .intermediate { color: #c2410c; }
+      :root[data-theme="light"] .advanced { color: #be185d; }
+      :root[data-theme="light"] .tab-btn.active { box-shadow: 0 1px 6px rgba(15, 23, 42, 0.15); }
+      :root[data-theme="light"] .track-btn.active { background: rgba(37, 99, 235, 0.12); border-color: rgba(37, 99, 235, 0.5); }
+
+      .roadmap-grid { grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); }
+
+      .hide { display: none !important; }
+
+      /* ---- TOP BAR ---- */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        padding: 12px 16px 10px;
+        background: color-mix(in srgb, var(--bg) 92%, transparent);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+      }
+      .topbar-row {
+        max-width: 1280px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: "DM Serif Display", serif;
+        font-size: 1.2rem;
+        white-space: nowrap;
+      }
+      .brand-mark {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        background: linear-gradient(135deg, #4f8ef7, #a78bfa);
+      }
+      .search { position: relative; flex: 1 1 260px; min-width: 200px; }
+      .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+      .search input {
+        width: 100%;
+        padding: 9px 40px 9px 36px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.9rem;
+      }
+      .search input::placeholder { color: var(--text-muted); }
+      .search input:focus { outline: 2px solid var(--accent-blue); outline-offset: 1px; }
+      .search kbd {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-family: "DM Mono", monospace;
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 1px 7px;
+        pointer-events: none;
+      }
+      .search input:not(:placeholder-shown) ~ kbd { display: none; }
+      .progress {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        font-family: "DM Mono", monospace;
+        font-size: 0.74rem;
+        white-space: nowrap;
+      }
+      .progress .bar { width: 90px; height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+      .progress .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent-blue), var(--accent-green)); transition: width 0.3s; }
+      .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background 0.18s, border-color 0.18s;
+      }
+      .btn:hover { background: var(--surface-2); border-color: var(--accent-blue); }
+      .btn[aria-pressed="true"] { background: rgba(79, 142, 247, 0.18); border-color: var(--accent-blue); }
+      .btn.primary { background: var(--accent-blue); border-color: var(--accent-blue); color: #fff; }
+      .btn.primary:hover { filter: brightness(1.08); }
+      .btn.danger { background: #dc2626; border-color: #dc2626; color: #fff; }
+      .btn:focus-visible, .subtab:focus-visible, .track-btn:focus-visible, .tab-btn:focus-visible,
+      .category-header:focus-visible, .chk:focus-visible {
+        outline: 2px solid var(--accent-blue);
+        outline-offset: 2px;
+      }
+
+      .topbar .track-nav { margin: 10px auto 0; max-width: 1280px; justify-content: flex-start; }
+      .track-btn { display: inline-flex; align-items: center; gap: 8px; }
+      .logo { width: 18px; height: 18px; flex: none; fill: currentColor; }
+      .logo-flutter { fill: var(--logo-flutter); }
+      .logo-android { fill: #3ddc84; }
+      .count {
+        font-family: "DM Mono", monospace;
+        font-size: 0.66rem;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        color: var(--text-muted);
+        border: 1px solid var(--border);
+      }
+      .count.hit { background: var(--accent-blue); color: #fff; border-color: var(--accent-blue); }
+      .count.full { color: var(--accent-green); border-color: var(--accent-green); }
+      .search-info { max-width: 1280px; margin: 8px auto 0; font-size: 0.8rem; color: var(--text-muted); }
+
+      /* ---- SUB-TABS ---- */
+      .subtabs { display: flex; flex-wrap: wrap; gap: 8px; margin: -12px 0 28px; }
+      .subtab {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-muted);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .subtab.active { background: var(--accent-blue); border-color: var(--accent-blue); color: #fff; }
+      .subtab.active .count { background: rgba(255, 255, 255, 0.22); color: #fff; border-color: transparent; }
+      .subpanel { display: none; }
+      .subpanel.active { display: block; }
+      .sub-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+      .sub-head h2 { font-family: "DM Serif Display", serif; font-size: 1.8rem; margin-bottom: 6px; }
+      .sub-head p { color: var(--text-muted); font-size: 0.92rem; max-width: 720px; line-height: 1.6; }
+      .sub-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+      .subpanel .roadmap-grid { align-items: start; }
+      .sub-empty { display: none; padding: 40px 0; text-align: center; color: var(--text-muted); }
+      .subpanel.empty .sub-empty { display: block; }
+
+      /* ---- COLLAPSIBLE TILES ---- */
+      .category-header { cursor: pointer; user-select: none; }
+      .chev {
+        width: 8px;
+        height: 8px;
+        flex: none;
+        border-right: 2px solid var(--text-muted);
+        border-bottom: 2px solid var(--text-muted);
+        transform: rotate(45deg);
+        transition: transform 0.2s;
+        margin: 0 4px 4px 0;
+      }
+      .category.collapsed .chev { transform: rotate(-45deg); margin: 0 4px 0 0; }
+      .tile-count { margin-left: auto; }
+      .category.collapsed .category-header { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+      .category.collapsed .tile-body { display: none; }
+      body.searching .category.collapsed .category-header { margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+      body.searching .category.collapsed .tile-body { display: block; }
+      .tile-note { display: none; color: var(--accent-green); font-size: 0.85rem; font-weight: 600; }
+      .category.all-revised .tile-note { display: block; }
+      .category.all-revised .tile-body { display: none; }
+      .category.no-match { display: none; }
+      .subcategory.hide { display: none; }
+
+      /* ---- CHECKBOX TOPICS ---- */
+      .rev { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+      .chk {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 17px;
+        height: 17px;
+        flex: none;
+        margin: 0;
+        border: 1.5px solid var(--text-muted);
+        border-radius: 5px;
+        background: transparent;
+        cursor: pointer;
+        display: grid;
+        place-content: center;
+      }
+      .chk:checked { background: var(--accent-green); border-color: var(--accent-green); }
+      .chk:checked::after {
+        content: "";
+        width: 9px;
+        height: 5px;
+        border-left: 2px solid #04281b;
+        border-bottom: 2px solid #04281b;
+        transform: rotate(-45deg) translate(1px, -1px);
+      }
+      .rev.done .tech-item {
+        text-decoration: line-through;
+        opacity: 0.72;
+        background: rgba(52, 211, 153, 0.13);
+        border-color: rgba(52, 211, 153, 0.4);
+      }
+      @media (pointer: coarse) { .chk { width: 22px; height: 22px; } .chk:checked::after { width: 11px; height: 6px; } }
+
+      /* ---- SEARCH STATE ---- */
+      body.searching .topic-list li.no-match { opacity: 0.28; }
+      body.searching .topic-list li.hit { background: rgba(79, 142, 247, 0.14); border-radius: 6px; }
+
+      /* ---- RESET DIALOG ---- */
+      .modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: rgba(0, 0, 0, 0.55); padding: 16px; }
+      .modal[hidden] { display: none; }
+      .modal-box { width: min(420px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 26px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4); }
+      .modal-box h3 { font-family: "DM Serif Display", serif; font-size: 1.4rem; margin-bottom: 10px; }
+      .modal-box p { color: var(--text-muted); font-size: 0.92rem; line-height: 1.6; margin-bottom: 22px; }
+      .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+      @media (max-width: 767px) {
+        .topbar { position: static; }
+        .progress .bar { width: 60px; }
+        .sub-head h2 { font-size: 1.5rem; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+      }
+
+      .tab-btn { white-space: nowrap; }
+
     </style>
   </head>
   <body>
-<div class="track-nav" style="padding-top: 32px"><button class="track-btn active" data-track="flutter" aria-pressed="true">Flutter</button><button class="track-btn" data-track="android" aria-pressed="false">Native Android</button><button class="track-btn" data-track="ios" aria-pressed="false">iOS</button></div>
+<header class="topbar">
+  <div class="topbar-row">
+    <div class="brand"><span class="brand-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span>Mobile Roadmap</div>
+    <label class="search"><span class="sr-only" style="position:absolute;left:-9999px">Search topics</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search topics, plans, resources" autocomplete="off" spellcheck="false" />
+      <kbd>/</kbd>
+    </label>
+    <div class="progress" role="progressbar" aria-label="Revision progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressText">0 / 0 revised (0%)</span><span class="bar"><i id="progressBar"></i></span></div>
+    <div class="actions">
+      <button class="btn" id="unrevisedBtn" type="button" aria-pressed="false">Unrevised Only</button>
+      <button class="btn" id="themeBtn" type="button">Light</button>
+      <button class="btn" id="resetBtn" type="button">&#8634; Reset</button>
+    </div>
+  </div>
+  <div class="track-nav"><button class="track-btn active" data-track="flutter" aria-pressed="true"><svg class="logo logo-flutter" viewBox="0 0 24 24" role="img" aria-hidden="true"><path d="M14.314 0L2.3 12 6 15.7 21.684.013h-7.357zm.014 11.072L7.857 17.53l6.47 6.47H21.7l-6.46-6.468 6.46-6.46h-7.37z"/></svg><span>Flutter</span><span class="count"></span></button><button class="track-btn" data-track="android" aria-pressed="false"><svg class="logo logo-android" viewBox="0 0 24 24" role="img" aria-hidden="true"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></svg><span>Native Android</span><span class="count"></span></button><button class="track-btn" data-track="ios" aria-pressed="false"><svg class="logo logo-apple" viewBox="0 0 24 24" role="img" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span>iOS</span><span class="count"></span></button></div>
+  <div class="search-info" id="searchInfo" aria-live="polite" hidden></div>
+</header>
+<div class="modal" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetTitle" hidden>
+  <div class="modal-box">
+    <h3 id="resetTitle">Reset progress?</h3>
+    <p>This clears every revised checkmark on all three tracks. Theme is kept. This cannot be undone.</p>
+    <div class="modal-actions"><button class="btn" id="resetNo" type="button">Cancel</button><button class="btn danger" id="resetYes" type="button">Reset</button></div>
+  </div>
+</div>
 <div class="track active" data-track="flutter">
 <div class="hero"><div class="hero-glow"></div>
 <div class="hero-badge">Flutter Developer Roadmap</div>
@@ -765,9 +1098,9 @@
 <div class="wrapper">
       <!-- TAB NAV -->
       <div class="tab-nav">
-        <button class="tab-btn active" data-tab="flutter-skill-map">Skill Map</button>
-        <button class="tab-btn" data-tab="flutter-six-month">6-Month Plan</button>
-        <button class="tab-btn" data-tab="flutter-resources">Resources</button>
+        <button class="tab-btn active" data-tab="flutter-skill-map">Skill Map <span class="count" hidden></span></button>
+        <button class="tab-btn" data-tab="flutter-six-month">6-Month Plan <span class="count" hidden></span></button>
+        <button class="tab-btn" data-tab="flutter-resources">Resources <span class="count" hidden></span></button>
       </div>
 
       <!-- ====================== SKILL MAP PANEL ====================== -->
@@ -793,6 +1126,24 @@
                 <a class="tech-item" href="https://dart.dev/null-safety" target="_blank" rel="noopener">Null Safety</a>
                 <a class="tech-item" href="https://dart.dev/language/extension-methods" target="_blank" rel="noopener">Extensions</a>
                 <a class="tech-item" href="https://dart.dev/language/async" target="_blank" rel="noopener">Async/Await</a>
+              </div>
+            </div>
+            <div class="subcategory" style="--sub-color: #38bdf8">
+              <div class="subcategory-title">
+                Advanced Dart
+                <span class="difficulty-level intermediate">Intermediate</span>
+              </div>
+              <div class="tech-list">
+                <a class="tech-item" href="https://dart.dev/language/generics" target="_blank" rel="noopener">Generics</a>
+                <a class="tech-item" href="https://dart.dev/language/mixins" target="_blank" rel="noopener">Mixins</a>
+                <a class="tech-item" href="https://dart.dev/language/records" target="_blank" rel="noopener">Records</a>
+                <a class="tech-item" href="https://dart.dev/language/patterns" target="_blank" rel="noopener">Patterns</a>
+                <a class="tech-item" href="https://dart.dev/language/class-modifiers" target="_blank" rel="noopener">Class Modifiers</a>
+                <a class="tech-item" href="https://dart.dev/language/extension-types" target="_blank" rel="noopener">Extension Types</a>
+                <a class="tech-item" href="https://dart.dev/language/error-handling" target="_blank" rel="noopener">Error Handling</a>
+                <a class="tech-item" href="https://dart.dev/language/isolates" target="_blank" rel="noopener">Isolates</a>
+                <a class="tech-item" href="https://dart.dev/libraries/async/using-streams" target="_blank" rel="noopener">Streams</a>
+                <a class="tech-item" href="https://dart.dev/language/type-system" target="_blank" rel="noopener">Type System</a>
               </div>
             </div>
             <div class="subcategory" style="--sub-color: #60a5fa">
@@ -1543,7 +1894,7 @@
 <p>A complete skill map and 6-month learning path for Kotlin, Jetpack Compose and production Android.</p>
 </div>
 <div class="wrapper">
-<div class="tab-nav"><button class="tab-btn active" data-tab="android-skill-map">Skill Map</button><button class="tab-btn" data-tab="android-six-month">6-Month Plan</button><button class="tab-btn" data-tab="android-resources">Resources</button></div>
+<div class="tab-nav"><button class="tab-btn active" data-tab="android-skill-map">Skill Map <span class="count" hidden></span></button><button class="tab-btn" data-tab="android-six-month">6-Month Plan <span class="count" hidden></span></button><button class="tab-btn" data-tab="android-resources">Resources <span class="count" hidden></span></button></div>
 <div class="panel active" id="android-skill-map"><div class="section-label">Complete Technology Skill Map</div><div class="roadmap-grid"><div class="category cat-frontend"><div class="category-header"><div class="category-icon">📱</div><div class="category-title">Kotlin &amp; Java</div></div>
 <div class="subcategory" style="--sub-color: #4f8ef7"><div class="subcategory-title">Kotlin Fundamentals <span class="difficulty-level beginner">Beginner</span></div><div class="tech-list"><a class="tech-item" href="https://kotlinlang.org/docs/basic-syntax.html" target="_blank" rel="noopener">Variables &amp; Types</a>
 <a class="tech-item" href="https://kotlinlang.org/docs/null-safety.html" target="_blank" rel="noopener">Null Safety</a>
@@ -1552,7 +1903,7 @@
 <a class="tech-item" href="https://kotlinlang.org/docs/extensions.html" target="_blank" rel="noopener">Extensions</a>
 <a class="tech-item" href="https://kotlinlang.org/docs/collections-overview.html" target="_blank" rel="noopener">Collections</a>
 <a class="tech-item" href="https://kotlinlang.org/docs/scope-functions.html" target="_blank" rel="noopener">Scope Functions</a>
-<a class="tech-item" href="https://blog.jetbrains.com/kotlin/" target="_blank" rel="noopener">Kotlin Blog</a><a class="tech-item" href="https://www.youtube.com/@Kotlin" target="_blank" rel="noopener">Kotlin on YouTube</a><a class="tech-item" href="https://kotlinlang.org/docs/ksp-overview.html" target="_blank" rel="noopener">KSP</a></div></div>
+</div></div>
 <div class="subcategory" style="--sub-color: #60a5fa"><div class="subcategory-title">Advanced Kotlin <span class="difficulty-level advanced">Advanced</span></div><div class="tech-list"><a class="tech-item" href="https://kotlinlang.org/docs/generics.html" target="_blank" rel="noopener">Generics &amp; Variance</a>
 <a class="tech-item" href="https://kotlinlang.org/docs/inline-functions.html" target="_blank" rel="noopener">Reified Types</a>
 <a class="tech-item" href="https://kotlinlang.org/docs/delegation.html" target="_blank" rel="noopener">Delegation</a>
@@ -1734,7 +2085,7 @@
 <div class="month-block m6"><div class="month-card"><div class="month-label">Month 06</div><div class="month-title">SDK, Advanced &amp; Interviews</div><p class="month-desc">Design reusable libraries, explore advanced UI and prepare for Android interviews.</p></div><div class="month-spacer"><div class="month-node"><div class="month-dot">M6</div></div></div><div class="month-topics"><div class="topic-group"><div class="topic-group-title">SDK</div><ul class="topic-list"><li>Configuration-driven, extensible design</li><li><a class="doc-link" href="https://developer.android.com/build/publish-library" target="_blank" rel="noopener">Versioning, Maven publishing, Gradle plugin</a></li><li><a class="doc-link" href="https://developer.android.com/build/publish-library" target="_blank" rel="noopener">Docs and sample app</a></li></ul></div><div class="topic-group"><div class="topic-group-title">Advanced</div><ul class="topic-list"><li><a class="doc-link" href="https://developer.android.com/develop/ui/compose/glance" target="_blank" rel="noopener">Custom layouts, Glance widgets</a></li><li>Android system design, Kotlin coding rounds</li></ul></div></div></div>
 </div>
 <div class="extra-note" style="margin-top: 48px"><p><strong>Build one app through all six months.</strong> One deep project teaches more than five tutorial clones. A section may take longer than a month depending on how deeply you explore, and that is okay.</p></div></div>
-<div class="panel" id="android-resources"><div class="section-label">Learning Resources</div><div class="roadmap-grid"><div class="category cat-frontend"><div class="category-header"><div class="category-title">Kotlin &amp; Java</div></div><div class="tech-list"><a class="tech-item" href="https://kotlinlang.org/docs/home.html" target="_blank" rel="noopener">Kotlin docs</a><a class="tech-item" href="https://play.kotlinlang.org/koans/overview" target="_blank" rel="noopener">Kotlin Koans</a><a class="tech-item" href="https://kotlinlang.org/docs/coroutines-guide.html" target="_blank" rel="noopener">Coroutines guide</a><a class="tech-item" href="https://dev.java/learn/" target="_blank" rel="noopener">dev.java</a></div></div>
+<div class="panel" id="android-resources"><div class="section-label">Learning Resources</div><div class="roadmap-grid"><div class="category cat-frontend"><div class="category-header"><div class="category-title">Kotlin &amp; Java</div></div><div class="tech-list"><a class="tech-item" href="https://kotlinlang.org/docs/home.html" target="_blank" rel="noopener">Kotlin docs</a><a class="tech-item" href="https://play.kotlinlang.org/koans/overview" target="_blank" rel="noopener">Kotlin Koans</a><a class="tech-item" href="https://kotlinlang.org/docs/coroutines-guide.html" target="_blank" rel="noopener">Coroutines guide</a><a class="tech-item" href="https://dev.java/learn/" target="_blank" rel="noopener">dev.java</a><a class="tech-item" href="https://blog.jetbrains.com/kotlin/" target="_blank" rel="noopener">Kotlin Blog</a><a class="tech-item" href="https://www.youtube.com/@Kotlin" target="_blank" rel="noopener">Kotlin on YouTube</a><a class="tech-item" href="https://kotlinlang.org/docs/ksp-overview.html" target="_blank" rel="noopener">KSP</a></div></div>
 <div class="category cat-backend"><div class="category-header"><div class="category-title">Courses &amp; Videos</div></div><div class="tech-list"><a class="tech-item" href="https://developer.android.com/courses/" target="_blank" rel="noopener">Android courses</a><a class="tech-item" href="https://developer.android.com/courses/android-basics-compose/course" target="_blank" rel="noopener">Android Basics with Compose</a><a class="tech-item" href="https://roadmap.sh/android" target="_blank" rel="noopener">roadmap.sh Android</a><a class="tech-item" href="https://www.youtube.com/@AndroidDevelopers" target="_blank" rel="noopener">Android Developers YouTube</a><a class="tech-item" href="https://www.youtube.com/@PhilippLackner" target="_blank" rel="noopener">Philipp Lackner</a><a class="tech-item" href="https://developer.android.com/codelabs" target="_blank" rel="noopener">Codelabs</a><a class="tech-item" href="https://developer.android.com/blog/latest/" target="_blank" rel="noopener">Android Developers Blog</a></div></div>
 <div class="category cat-database"><div class="category-header"><div class="category-title">Framework &amp; UI</div></div><div class="tech-list"><a class="tech-item" href="https://developer.android.com/guide/components/fundamentals" target="_blank" rel="noopener">App fundamentals</a><a class="tech-item" href="https://developer.android.com/develop/ui/compose" target="_blank" rel="noopener">Compose docs</a><a class="tech-item" href="https://developer.android.com/develop/ui/compose/bom" target="_blank" rel="noopener">Compose BOM</a><a class="tech-item" href="https://developer.android.com/guide/navigation/navigation-3" target="_blank" rel="noopener">Navigation 3</a><a class="tech-item" href="https://developer.android.com/develop/ui/compose/glance" target="_blank" rel="noopener">Glance</a><a class="tech-item" href="https://github.com/android/compose-samples" target="_blank" rel="noopener">Compose samples</a><a class="tech-item" href="https://developer.android.com/develop/ui/compose/accessibility" target="_blank" rel="noopener">Compose accessibility</a><a class="tech-item" href="https://m3.material.io/" target="_blank" rel="noopener">Material 3</a><a class="tech-item" href="https://coil-kt.github.io/coil/compose" target="_blank" rel="noopener">Coil</a><a class="tech-item" href="https://docs.flutter.dev/platform-integration/platform-channels" target="_blank" rel="noopener">Flutter platform channels</a></div></div>
 <div class="category cat-arch"><div class="category-header"><div class="category-title">Architecture &amp; Data</div></div><div class="tech-list"><a class="tech-item" href="https://developer.android.com/topic/architecture" target="_blank" rel="noopener">Architecture guide</a><a class="tech-item" href="https://github.com/android/nowinandroid" target="_blank" rel="noopener">Now in Android</a><a class="tech-item" href="https://github.com/android/architecture-samples" target="_blank" rel="noopener">Architecture samples</a><a class="tech-item" href="https://developer.android.com/training/dependency-injection/hilt-android" target="_blank" rel="noopener">Hilt</a><a class="tech-item" href="https://square.github.io/retrofit/" target="_blank" rel="noopener">Retrofit</a><a class="tech-item" href="https://square.github.io/okhttp/" target="_blank" rel="noopener">OkHttp</a><a class="tech-item" href="https://github.com/Kotlin/kotlinx.serialization" target="_blank" rel="noopener">kotlinx.serialization</a><a class="tech-item" href="https://developer.android.com/jetpack/androidx/releases/room3" target="_blank" rel="noopener">Room 3</a><a class="tech-item" href="https://developer.android.com/topic/libraries/architecture/datastore" target="_blank" rel="noopener">DataStore</a><a class="tech-item" href="https://developer.android.com/develop/background-work/background-tasks/persistent" target="_blank" rel="noopener">WorkManager</a><a class="tech-item" href="https://developer.android.com/topic/libraries/architecture/paging/v3-overview" target="_blank" rel="noopener">Paging</a></div></div>
@@ -1753,7 +2104,7 @@
 <p>A complete skill map and 6-month learning path for Swift, SwiftUI and production iOS.</p>
 </div>
 <div class="wrapper">
-<div class="tab-nav"><button class="tab-btn active" data-tab="ios-skill-map">Skill Map</button><button class="tab-btn" data-tab="ios-six-month">6-Month Plan</button><button class="tab-btn" data-tab="ios-resources">Resources</button></div>
+<div class="tab-nav"><button class="tab-btn active" data-tab="ios-skill-map">Skill Map <span class="count" hidden></span></button><button class="tab-btn" data-tab="ios-six-month">6-Month Plan <span class="count" hidden></span></button><button class="tab-btn" data-tab="ios-resources">Resources <span class="count" hidden></span></button></div>
 <div class="panel active" id="ios-skill-map"><div class="section-label">Complete Technology Skill Map</div><div class="roadmap-grid"><div class="category cat-frontend"><div class="category-header"><div class="category-icon">🐦</div><div class="category-title">Swift</div></div>
 <div class="subcategory" style="--sub-color: #4f8ef7"><div class="subcategory-title">Swift Fundamentals <span class="difficulty-level beginner">Beginner</span></div><div class="tech-list"><a class="tech-item" href="https://docs.swift.org/swift-book/documentation/the-swift-programming-language/thebasics/" target="_blank" rel="noopener">Variables &amp; Types</a>
 <a class="tech-item" href="https://docs.swift.org/swift-book/documentation/the-swift-programming-language/thebasics/" target="_blank" rel="noopener">Optionals</a>
@@ -1949,5 +2300,498 @@
         });
       });
     </script>
+<script>
+(function () {
+  "use strict";
+
+  var KEY_PROGRESS = "mobile-roadmap.revised.v1";
+  var KEY_THEME = "mobile-roadmap.theme";
+
+  // ---------- storage with in-memory fallback ----------
+  var mem = {};
+  function sGet(k) {
+    try {
+      var v = window.localStorage.getItem(k);
+      return v === null ? (k in mem ? mem[k] : null) : v;
+    } catch (e) {
+      return k in mem ? mem[k] : null;
+    }
+  }
+  function sSet(k, v) {
+    mem[k] = v;
+    try {
+      window.localStorage.setItem(k, v);
+    } catch (e) {
+      /* storage blocked; progress lives in memory for this session */
+    }
+  }
+
+  // ---------- config ----------
+  var HUBS = {
+    dart: "https://dart.dev/guides",
+    ui: "https://docs.flutter.dev/",
+    kotlin: "https://kotlinlang.org/docs/home.html",
+    compose: "https://developer.android.com/compose",
+    core: "https://developer.android.com/docs",
+    swift: "https://docs.swift.org/swift-book/",
+    swiftui: "https://developer.apple.com/documentation/swiftui",
+    platform: "https://developer.apple.com/documentation/"
+  };
+  var CONFIG = {
+    flutter: [
+      { id: "dart", label: "Dart", title: "Dart", desc: "The language under Flutter: fundamentals first, then the features that show up in real codebases and interviews.", subs: ["Dart Fundamentals", "Advanced Dart"], rename: { Frontend: "Dart Language" } },
+      { id: "ui", label: "Flutter UI & Guides", title: "Flutter UI & Guides", desc: "Widgets, state, data, backend, testing, tooling and architecture for production Flutter apps.", rest: true }
+    ],
+    android: [
+      { id: "kotlin", label: "Kotlin", title: "Kotlin", desc: "Language fundamentals, advanced Kotlin, coroutines and Flow, plus enough Java to read legacy code.", cats: ["Kotlin & Java"] },
+      { id: "compose", label: "Jetpack Compose", title: "Jetpack Compose", desc: "Declarative UI: composables, state, side effects, performance and advanced layout.", subs: ["Jetpack Compose", "Compose State", "Advanced Compose"], rename: { UI: "Jetpack Compose" } },
+      { id: "core", label: "Android Core", title: "Android Core", desc: "Framework components, architecture, data, testing, build and release, security.", rest: true }
+    ],
+    ios: [
+      { id: "swift", label: "Swift", title: "Swift", desc: "The language: fundamentals, advanced features and structured concurrency.", cats: ["Swift"] },
+      { id: "swiftui", label: "SwiftUI", title: "SwiftUI", desc: "Declarative UI, state and data flow on Apple platforms.", subs: ["SwiftUI", "State & Data Flow"], rename: { UI: "SwiftUI" } },
+      { id: "platform", label: "iOS Platform", title: "iOS Platform", desc: "App lifecycle and system features, UIKit, architecture, data, testing, signing and release, security.", rest: true }
+    ]
+  };
+
+  // ---------- helpers ----------
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+  function txt(n) { return (n.textContent || "").replace(/\s+/g, " ").trim(); }
+  function setBadge(b, text, cls) {
+    if (!b) return;
+    b.textContent = text;
+    b.className = "count" + (b.dataset.extra ? " " + b.dataset.extra : "") + (cls ? " " + cls : "");
+    b.hidden = !text;
+  }
+
+  // ---------- state ----------
+  var done = {};
+  try {
+    var saved = JSON.parse(sGet(KEY_PROGRESS) || "[]");
+    if (Array.isArray(saved)) saved.forEach(function (i) { done[i] = true; });
+  } catch (e) { /* ignore corrupt data */ }
+  function persist() { sSet(KEY_PROGRESS, JSON.stringify(Object.keys(done))); }
+
+  var query = "";
+  var unrevisedOnly = false;
+
+  // ---------- build skill map ----------
+  var records = []; // {id, track, tab, tile, sub, box, cb, text}
+  var tiles = [];   // {el, track, tab, body, countEl, subs:[]}
+  var tabs = [];    // {track, id, btn, panel, countEl, tiles:[]}
+  var seen = {};
+
+  Object.keys(CONFIG).forEach(function (track) {
+    var panel = document.getElementById(track + "-skill-map");
+    if (!panel) return;
+    var grid = $(".roadmap-grid", panel);
+    var cats = $$(".category", grid);
+    var cfg = CONFIG[track];
+
+    // claim subcategories
+    var claim = new Map();
+    cats.forEach(function (c) {
+      var ct = txt($(".category-title", c));
+      $$(".subcategory", c).forEach(function (s) {
+        var st = txt($(".subcategory-title", s).firstChild || $(".subcategory-title", s));
+        var stFull = txt($(".subcategory-title", s)).replace(/\s*(Beginner|Intermediate|Advanced)$/, "");
+        var owner = null;
+        cfg.forEach(function (t) {
+          if (t.rest) return;
+          if (t.cats && t.cats.indexOf(ct) > -1) owner = t.id;
+          if (t.subs && (t.subs.indexOf(stFull) > -1 || t.subs.indexOf(st) > -1)) owner = t.id;
+        });
+        claim.set(s, owner);
+      });
+    });
+    var restId = cfg.filter(function (t) { return t.rest; })[0].id;
+
+    var bar = el("div", "subtabs");
+    bar.setAttribute("role", "tablist");
+    var host = el("div", "subpanels");
+
+    cfg.forEach(function (t, ti) {
+      var sp = el("div", "subpanel");
+      sp.id = track + "-sub-" + t.id;
+      sp.setAttribute("role", "tabpanel");
+
+      var head = el("div", "sub-head");
+      var hl = el("div");
+      hl.appendChild(el("h2", null, t.title));
+      hl.appendChild(el("p", null, t.desc));
+      var act = el("div", "sub-actions");
+      var bExp = el("button", "btn", "Expand All"); bExp.type = "button";
+      var bCol = el("button", "btn", "Collapse All"); bCol.type = "button";
+      var hub = el("a", "btn primary", "Official Hub \u2197");
+      hub.href = HUBS[t.id]; hub.target = "_blank"; hub.rel = "noopener";
+      act.appendChild(bExp); act.appendChild(bCol); act.appendChild(hub);
+      head.appendChild(hl); head.appendChild(act);
+      sp.appendChild(head);
+
+      var g = el("div", "roadmap-grid");
+      sp.appendChild(g);
+      var empty = el("div", "sub-empty", "Nothing matches in this tab.");
+      sp.appendChild(empty);
+      host.appendChild(sp);
+
+      var tabRec = { track: track, id: t.id, panel: sp, tiles: [], empty: empty, countEl: null };
+
+      var btn = el("button", "subtab");
+      btn.type = "button";
+      btn.setAttribute("role", "tab");
+      btn.appendChild(el("span", null, t.label));
+      var cnt = el("span", "count");
+      btn.appendChild(cnt);
+      tabRec.countEl = cnt; tabRec.btn = btn;
+      bar.appendChild(btn);
+      btn.addEventListener("click", function () { activate(track, t.id); });
+
+      cats.forEach(function (c) {
+        var mine = $$(".subcategory", c).filter(function (s) {
+          var o = claim.get(s);
+          return (o || restId) === t.id;
+        });
+        if (!mine.length) return;
+        var ct = txt($(".category-title", c));
+        var tile = c.cloneNode(false);
+        tile.className = c.className + " tile";
+        var hdr = $(".category-header", c).cloneNode(true);
+        if (t.rename && t.rename[ct]) $(".category-title", hdr).textContent = t.rename[ct];
+        hdr.tabIndex = 0;
+        hdr.setAttribute("role", "button");
+        var tc = el("span", "count tile-count");
+        hdr.appendChild(tc);
+        hdr.appendChild(el("span", "chev"));
+        var body = el("div", "tile-body");
+        var note = el("div", "tile-note", "All revised");
+        tile.appendChild(hdr); tile.appendChild(body);
+        body.appendChild(note);
+        var rec = { el: tile, track: track, tab: tabRec, body: body, countEl: tc, hdr: hdr, subs: [] };
+        hdr.setAttribute("aria-expanded", "true");
+        function toggle() {
+          var c2 = tile.classList.toggle("collapsed");
+          hdr.setAttribute("aria-expanded", String(!c2));
+        }
+        hdr.addEventListener("click", toggle);
+        hdr.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+        });
+
+        mine.forEach(function (s) {
+          body.appendChild(s);
+          var subTitle = txt($(".subcategory-title", s)).replace(/\s*(Beginner|Intermediate|Advanced)$/, "");
+          var srec = { el: s, tile: rec, title: subTitle, items: [] };
+          rec.subs.push(srec);
+          $$(".tech-item", s).forEach(function (chip) {
+            var label = txt(chip);
+            var base = track + "/" + slug(subTitle) + "/" + slug(label);
+            var id = base, n = 2;
+            while (seen[id]) id = base + "-" + n++;
+            seen[id] = true;
+            var box = el("span", "rev");
+            var cb = document.createElement("input");
+            cb.type = "checkbox"; cb.className = "chk";
+            cb.setAttribute("aria-label", "Mark " + label + " as revised");
+            chip.parentNode.insertBefore(box, chip);
+            box.appendChild(cb); box.appendChild(chip);
+            var r = { id: id, box: box, cb: cb, sub: srec, tile: rec, tab: tabRec, text: (label + " " + subTitle).toLowerCase() };
+            records.push(r); srec.items.push(r);
+            cb.checked = !!done[id];
+            box.classList.toggle("done", cb.checked);
+            cb.addEventListener("change", function () {
+              if (cb.checked) done[id] = true; else delete done[id];
+              persist();
+              refresh();
+            });
+          });
+        });
+        g.appendChild(tile);
+        tiles.push(rec); tabRec.tiles.push(rec);
+      });
+
+      bExp.addEventListener("click", function () { setAll(tabRec, false); });
+      bCol.addEventListener("click", function () { setAll(tabRec, true); });
+      tabs.push(tabRec);
+    });
+
+    grid.parentNode.insertBefore(bar, grid);
+    grid.parentNode.insertBefore(host, grid);
+    grid.remove();
+    activate(track, cfg[0].id);
+  });
+
+  function setAll(tabRec, collapse) {
+    tabRec.tiles.forEach(function (t) {
+      t.el.classList.toggle("collapsed", collapse);
+      t.hdr.setAttribute("aria-expanded", String(!collapse));
+    });
+  }
+  function activate(track, id) {
+    tabs.forEach(function (t) {
+      if (t.track !== track) return;
+      var on = t.id === id;
+      t.panel.classList.toggle("active", on);
+      t.btn.classList.toggle("active", on);
+      t.btn.setAttribute("aria-selected", String(on));
+    });
+  }
+
+  // ---------- plan + resources records ----------
+  var planItems = $$(".topic-list li").map(function (li) {
+    var track = li.closest(".track").dataset.track;
+    return { li: li, track: track, text: txt(li).toLowerCase() };
+  });
+
+  var resTracks = {};
+  Object.keys(CONFIG).forEach(function (track) {
+    var panel = document.getElementById(track + "-resources");
+    if (!panel) return;
+    var chips = $$(".tech-item", panel).map(function (c) {
+      var holder = c.closest(".category");
+      var head = holder ? txt($(".category-title, summary", holder) || holder).toLowerCase() : "";
+      var grp = c.closest(".video-group");
+      var gh = grp ? txt(grp.firstElementChild || grp).toLowerCase() : "";
+      return { el: c, text: txt(c).toLowerCase(), ctx: head + " " + gh };
+    });
+    resTracks[track] = {
+      panel: panel,
+      chips: chips,
+      cards: $$(".category", panel),
+      groups: $$(".video-group", panel)
+    };
+  });
+
+  // ---------- refresh ----------
+  var elProgText = document.getElementById("progressText");
+  var elProgBar = document.getElementById("progressBar");
+  var elSearchInfo = document.getElementById("searchInfo");
+
+  function pct(n, t) { return t ? Math.round((n * 100) / t) : 0; }
+
+  function refresh() {
+    var q = query.trim().toLowerCase();
+    var searching = q.length > 0;
+    document.body.classList.toggle("searching", searching);
+
+    var totals = { flutter: [0, 0], android: [0, 0], ios: [0, 0] };
+    var matches = { flutter: 0, android: 0, ios: 0 };
+    var planMatches = { flutter: 0, android: 0, ios: 0 };
+    var resMatches = { flutter: 0, android: 0, ios: 0 };
+
+    // per-record state
+    var vis = new Map();
+    records.forEach(function (r) {
+      var isDone = !!done[r.id];
+      r.box.classList.toggle("done", isDone);
+      if (r.cb.checked !== isDone) r.cb.checked = isDone;
+      var t = totals[r.sub.tile.track];
+      t[1]++; if (isDone) t[0]++;
+      var m = !searching || r.text.indexOf(q) > -1;
+      var show = m && !(unrevisedOnly && isDone);
+      vis.set(r, show);
+      r.box.classList.toggle("hide", !show);
+      if (m) matches[r.sub.tile.track]++;
+    });
+
+    // subs, tiles, tabs
+    tiles.forEach(function (tile) {
+      var total = 0, d = 0, shown = 0, matched = 0;
+      tile.subs.forEach(function (s) {
+        var sShown = 0;
+        s.items.forEach(function (r) {
+          total++;
+          if (done[r.id]) d++;
+          if (vis.get(r)) sShown++;
+          if (!searching || r.text.indexOf(q) > -1) matched++;
+        });
+        shown += sShown;
+        s.el.classList.toggle("hide", sShown === 0);
+      });
+      var allDone = total > 0 && d === total;
+      tile.el.classList.toggle("all-revised", unrevisedOnly && !searching && allDone);
+      tile.el.classList.toggle("no-match", (searching && shown === 0) || (unrevisedOnly && searching && shown === 0));
+      if (searching) setBadge(tile.countEl, matched + " match" + (matched === 1 ? "" : "es"), matched ? "hit" : "");
+      else setBadge(tile.countEl, d + "/" + total, allDone ? "full" : "");
+      tile.shown = shown; tile.total = total; tile.done = d;
+    });
+    tabs.forEach(function (t) {
+      var total = 0, d = 0, shown = 0, matched = 0;
+      t.tiles.forEach(function (x) {
+        total += x.total; d += x.done; shown += x.shown;
+        x.subs.forEach(function (s) {
+          s.items.forEach(function (r) { if (!searching || r.text.indexOf(q) > -1) matched++; });
+        });
+      });
+      if (searching) setBadge(t.countEl, String(matched), matched ? "hit" : "");
+      else setBadge(t.countEl, d + "/" + total, total && d === total ? "full" : "");
+      var visibleTiles = t.tiles.filter(function (x) { return !x.el.classList.contains("no-match"); }).length;
+      t.panel.classList.toggle("empty", searching && visibleTiles === 0);
+    });
+
+    if (searching) {
+      Object.keys(CONFIG).forEach(function (track) {
+        var mine = tabs.filter(function (t) { return t.track === track; });
+        var cur = mine.filter(function (t) { return t.btn.classList.contains("active"); })[0];
+        var cnt = function (t) { return t.tiles.reduce(function (a, x) { return a + x.subs.reduce(function (b, s) { return b + s.items.filter(function (r) { return r.text.indexOf(q) > -1; }).length; }, 0); }, 0); };
+        if (cur && cnt(cur) === 0) {
+          var alt = mine.filter(function (t) { return cnt(t) > 0; })[0];
+          if (alt) { activate(track, alt.id); }
+        }
+      });
+    }
+
+    // plan
+    planItems.forEach(function (p) {
+      var m = searching && p.text.indexOf(q) > -1;
+      p.li.classList.toggle("hit", m);
+      p.li.classList.toggle("no-match", searching && !m);
+      if (m) planMatches[p.track]++;
+    });
+
+    // resources
+    Object.keys(resTracks).forEach(function (track) {
+      var R = resTracks[track];
+      R.chips.forEach(function (c) {
+        var m = !searching || c.text.indexOf(q) > -1 || c.ctx.indexOf(q) > -1;
+        var direct = searching && c.text.indexOf(q) > -1;
+        c.el.classList.toggle("hide", !m);
+        c.visible = m;
+        if (direct) resMatches[track]++;
+      });
+      R.groups.forEach(function (g) {
+        var any = $$(".tech-item", g).some(function (n) { return !n.classList.contains("hide"); });
+        g.classList.toggle("hide", searching && !any);
+      });
+      R.cards.forEach(function (card) {
+        var any = $$(".tech-item", card).some(function (n) { return !n.classList.contains("hide"); });
+        card.classList.toggle("hide", searching && !any);
+        if (card.tagName === "DETAILS") {
+          if (searching) {
+            if (card.dataset.prev === undefined) card.dataset.prev = card.open ? "1" : "0";
+            card.open = any;
+          } else if (card.dataset.prev !== undefined) {
+            card.open = card.dataset.prev === "1";
+            delete card.dataset.prev;
+          }
+        }
+      });
+    });
+
+    // tab-button badges
+    ["flutter", "android", "ios"].forEach(function (track) {
+      var sm = $('.tab-btn[data-tab="' + track + '-skill-map"] .count');
+      var pl = $('.tab-btn[data-tab="' + track + '-six-month"] .count');
+      var rs = $('.tab-btn[data-tab="' + track + '-resources"] .count');
+      setBadge(sm, searching ? String(matches[track]) : "", matches[track] ? "hit" : "");
+      setBadge(pl, searching ? String(planMatches[track]) : "", planMatches[track] ? "hit" : "");
+      setBadge(rs, searching ? String(resMatches[track]) : "", resMatches[track] ? "hit" : "");
+      var tb = $('.track-btn[data-track="' + track + '"] .count');
+      var all = matches[track] + planMatches[track] + resMatches[track];
+      if (searching) setBadge(tb, String(all), all ? "hit" : "");
+      else setBadge(tb, totals[track][0] + "/" + totals[track][1], totals[track][1] && totals[track][0] === totals[track][1] ? "full" : "");
+    });
+
+    // overall progress
+    var dn = 0, tt = 0;
+    Object.keys(totals).forEach(function (k) { dn += totals[k][0]; tt += totals[k][1]; });
+    var p = pct(dn, tt);
+    if (elProgText) elProgText.textContent = dn + " / " + tt + " revised (" + p + "%)";
+    if (elProgBar) {
+      elProgBar.style.width = p + "%";
+      elProgBar.parentNode.setAttribute("aria-valuenow", String(p));
+    }
+
+    if (elSearchInfo) {
+      if (searching) {
+        var sum = matches.flutter + matches.android + matches.ios + planMatches.flutter + planMatches.android + planMatches.ios + resMatches.flutter + resMatches.android + resMatches.ios;
+        elSearchInfo.textContent = sum
+          ? sum + " result" + (sum === 1 ? "" : "s") + " for \u201C" + query.trim() + "\u201D. Flutter " + (matches.flutter + planMatches.flutter + resMatches.flutter) + ", Android " + (matches.android + planMatches.android + resMatches.android) + ", iOS " + (matches.ios + planMatches.ios + resMatches.ios) + ". Badges on tabs show where."
+          : "No results for \u201C" + query.trim() + "\u201D.";
+        elSearchInfo.hidden = false;
+      } else {
+        elSearchInfo.textContent = "";
+        elSearchInfo.hidden = true;
+      }
+    }
+  }
+
+  // ---------- top bar wiring ----------
+  var q = document.getElementById("q");
+  if (q) {
+    q.addEventListener("input", function () { query = q.value; refresh(); });
+    q.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { q.value = ""; query = ""; refresh(); q.blur(); }
+    });
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target, tag = t && t.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
+    e.preventDefault();
+    if (q) q.focus();
+  });
+
+  var bUn = document.getElementById("unrevisedBtn");
+  if (bUn) bUn.addEventListener("click", function () {
+    unrevisedOnly = !unrevisedOnly;
+    bUn.setAttribute("aria-pressed", String(unrevisedOnly));
+    refresh();
+  });
+
+  // theme
+  var bTheme = document.getElementById("themeBtn");
+  function applyTheme(th) {
+    document.documentElement.setAttribute("data-theme", th);
+    if (bTheme) bTheme.textContent = th === "light" ? "\u263E Dark" : "\u2600 Light";
+    if (bTheme) bTheme.setAttribute("aria-label", "Switch to " + (th === "light" ? "dark" : "light") + " theme");
+  }
+  applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
+  if (bTheme) bTheme.addEventListener("click", function () {
+    var next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+    applyTheme(next);
+    sSet(KEY_THEME, next);
+  });
+
+  // reset modal
+  var modal = document.getElementById("resetModal");
+  var bReset = document.getElementById("resetBtn");
+  var bYes = document.getElementById("resetYes");
+  var bNo = document.getElementById("resetNo");
+  function closeModal() {
+    modal.hidden = true;
+    if (bReset) bReset.focus();
+  }
+  if (modal && bReset) {
+    bReset.addEventListener("click", function () { modal.hidden = false; bNo.focus(); });
+    bNo.addEventListener("click", closeModal);
+    modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+    bYes.addEventListener("click", function () {
+      done = {};
+      persist();
+      refresh();
+      closeModal();
+    });
+    modal.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { e.preventDefault(); closeModal(); }
+      if (e.key === "Tab") {
+        var first = bNo, last = bYes;
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+  }
+
+  refresh();
+})();
+
+</script>
   </body>
 </html>
